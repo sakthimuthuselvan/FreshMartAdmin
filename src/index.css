@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+/* Theme Color Variables */
+:root {
+    --color-bg: #f8fafc;
+    /* Soft slate-blue premium canvas */
+    --color-card: rgba(255, 255, 255, 0.45);
+    /* Elegant translucent white */
+    --color-card-border: rgba(15, 23, 42, 0.06);
+    /* Ultra-fine slate border */
+    --color-text-main: #0f172a;
+    /* Deep premium slate text */
+    --color-text-muted: #475569;
+    /* Mid-tone slate text */
+
+    --color-input-bg: rgba(15, 23, 42, 0.02);
+    --color-input-border: rgba(15, 23, 42, 0.08);
+    --color-input-focus-bg: #ffffff;
+}
+
+.dark {
+    --color-bg: #09090b;
+    /* zinc-950 */
+    --color-card: rgba(15, 15, 18, 0.7);
+    --color-card-border: rgba(255, 255, 255, 0.08);
+    --color-text-main: #f4f4f5;
+    /* zinc-100 */
+    --color-text-muted: #a1a1aa;
+    /* zinc-400 */
+
+    --color-input-bg: rgba(255, 255, 255, 0.03);
+    --color-input-border: rgba(255, 255, 255, 0.08);
+    --color-input-focus-bg: rgba(255, 255, 255, 0.05);
+}
+
+@theme {
+    --color-primary: #10b981;
+    --color-primary-hover: #34d399;
+    --color-primary-light: rgba(16, 185, 129, 0.1);
+    --color-primary-border: rgba(16, 185, 129, 0.2);
+    --color-primary-glow: rgba(16, 185, 129, 0.35);
+
+    /* Theme mappings mapped to Tailwind v4 theme classes */
+    --color-brand-bg: var(--color-bg);
+    --color-brand-card: var(--color-card);
+    --color-brand-border: var(--color-card-border);
+    --color-brand-text: var(--color-text-main);
+    --color-brand-muted: var(--color-text-muted);
+}
+
+@keyframes pulse-slow {
+
+    0%,
+    100% {
+        opacity: 0.45;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.6;
+        transform: scale(1.15);
+    }
+}
+
+.animate-pulse-slow {
+    animation: pulse-slow 10s infinite ease-in-out;
+}
+
+/* Glassmorphism panel styling */
+.glass-panel {
+    background: var(--color-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--color-card-border);
+    box-shadow: 0 12px 40px 0 rgba(15, 23, 42, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.dark .glass-panel {
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Glow effects */
+.glow-btn {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+}
+
+.glow-btn:hover {
+    box-shadow: 0 0 20px var(--color-primary-glow);
+    transform: translateY(-1px);
+}
+
+.glow-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    transition: 0.6s;
+}
+
+.glow-btn:hover::after {
+    left: 100%;
+}
+
+/* Custom Input Ring focus states */
+.input-field {
+    background: var(--color-input-bg);
+    border: 1px solid var(--color-input-border);
+    color: var(--color-text-main);
+    transition: all 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.input-field:focus {
+    border-color: var(--color-primary);
+    background: var(--color-input-focus-bg);
+    box-shadow: 0 0 10px var(--color-primary-light);
+    outline: none;
+}
+
+/* Ensure select option elements render readable text colors across all platform browsers */
+select option {
+    background-color: var(--color-bg);
+    color: var(--color-text-main);
+}
+
+/* Quill Rich Text Editor Custom Overrides */
+.rich-text-editor .ql-toolbar.ql-snow {
+    background: var(--color-input-bg);
+    border: 1px solid var(--color-input-border);
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.rich-text-editor .ql-container.ql-snow {
+    background: var(--color-input-bg);
+    border: 1px solid var(--color-input-border);
+    border-top: none;
+    border-bottom-left-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+    color: var(--color-text-main);
+    font-size: 0.75rem;
+    min-height: 90px;
+    max-height: 180px;
+    overflow-y: auto;
+    transition: all 0.3s ease;
+}
+
+.rich-text-editor .ql-editor {
+    min-height: 90px;
+    padding: 0.75rem;
+}
+
+.rich-text-editor .ql-editor.ql-blank::before {
+    color: var(--color-text-muted);
+    opacity: 0.5;
+    font-style: normal;
+    left: 0.75rem;
+}
+
+/* Dark Mode Specific Overrides for Editor Toolbar and SVGs */
+.dark .rich-text-editor .ql-snow .ql-stroke {
+    stroke: var(--color-text-main);
+}
+.dark .rich-text-editor .ql-snow .ql-fill {
+    fill: var(--color-text-main);
+}
+.dark .rich-text-editor .ql-snow .ql-picker {
+    color: var(--color-text-main);
+}
+.dark .rich-text-editor .ql-snow .ql-picker-options {
+    background-color: #18181b; /* zinc-900 */
+    border-color: var(--color-card-border);
+}
+.dark .rich-text-editor .ql-snow.ql-toolbar button:hover,
+.dark .rich-text-editor .ql-snow.ql-toolbar button.ql-active,
+.dark .rich-text-editor .ql-snow.ql-toolbar .ql-picker-label:hover,
+.dark .rich-text-editor .ql-snow.ql-toolbar .ql-picker-label.ql-active {
+    color: var(--color-primary);
+}
+.dark .rich-text-editor .ql-snow.ql-toolbar button:hover .ql-stroke,
+.dark .rich-text-editor .ql-snow.ql-toolbar button.ql-active .ql-stroke {
+    stroke: var(--color-primary);
+}
+.dark .rich-text-editor .ql-snow.ql-toolbar button:hover .ql-fill,
+.dark .rich-text-editor .ql-snow.ql-toolbar button.ql-active .ql-fill {
+    fill: var(--color-primary);
+}
