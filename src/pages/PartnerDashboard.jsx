@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import L from 'leaflet';
 import api from '../lib/api';
 import { 
     Truck, 
@@ -21,7 +22,8 @@ import {
     Navigation,
     PackageCheck,
     Check,
-    XCircle
+    XCircle,
+    Coins
 } from 'lucide-react';
 
 const TIMELINE_STEPS = [
@@ -32,12 +34,138 @@ const TIMELINE_STEPS = [
     { status: 'DELIVERED', label: 'Delivered' }
 ];
 
+const SwipeSlider = ({ label, onConfirm, disabled, themeColor = 'bg-primary text-zinc-950' }) => {
+    const [val, setVal] = useState(0);
+
+    const handleChange = (e) => {
+        const value = parseInt(e.target.value, 10);
+        setVal(value);
+    };
+
+    const handleRelease = () => {
+        if (val >= 90) {
+            onConfirm();
+        }
+        setVal(0);
+    };
+
+    return (
+        <div className="relative w-full h-12 bg-brand-bg/60 border border-brand-border rounded-xl flex items-center justify-center overflow-hidden">
+            {/* Filled background progress */}
+            <div 
+                className="absolute left-0 top-0 bottom-0 bg-primary/20 transition-all duration-75 pointer-events-none" 
+                style={{ width: `${val}%` }}
+            />
+            
+            {/* Sliding text guide */}
+            <span className="absolute text-[11px] font-black tracking-wide text-brand-muted select-none pointer-events-none uppercase">
+                {val > 70 ? "Release to Confirm" : label}
+            </span>
+
+            <input
+                type="range"
+                min="0"
+                max="100"
+                value={val}
+                disabled={disabled}
+                onChange={handleChange}
+                onMouseUp={handleRelease}
+                onTouchEnd={handleRelease}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                style={{ WebkitAppearance: 'none' }}
+            />
+            
+            {/* Custom slider handle thumb mimicking swipe */}
+            <div 
+                className={`absolute left-1 w-10 h-10 rounded-lg flex items-center justify-center shadow-md pointer-events-none transition-all duration-75 ${themeColor}`}
+                style={{ left: `calc(${val}% * 0.82 + 4px)` }}
+            >
+                {disabled ? (
+                    <Loader2 className="animate-spin" size={14} />
+                ) : (
+                    <ChevronRight size={18} className="stroke-[3]" />
+                )}
+            </div>
+        </div>
+    );
+};
+
 export default function PartnerDashboard() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [actionError, setActionError] = useState('');
     const [isCancelling, setIsCancelling] = useState(false);
+
+    const mapContainerRef = useRef(null);
+    const mapInstance = useRef(null);
+
+    useEffect(() => {
+        if (!selectedOrder || !mapContainerRef.current) return;
+
+        // Default store coordinates (Chennai center setup)
+        const storeLat = 13.0406;
+        const storeLng = 80.2337;
+        const destLat = selectedOrder.address?.latitude || storeLat;
+        const destLng = selectedOrder.address?.longitude || storeLng;
+
+        // Give React DOM a tiny tick to paint container layout bounds before initializing Leaflet
+        const timer = setTimeout(() => {
+            if (!mapContainerRef.current) return;
+            
+            if (!mapInstance.current) {
+                mapInstance.current = L.map(mapContainerRef.current, {
+                    zoomControl: false,
+                    attributionControl: false
+                }).setView([storeLat, storeLng], 13);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapInstance.current);
+
+                const storeIcon = L.divIcon({
+                    className: 'bg-zinc-950 text-primary border border-brand-border px-1.5 py-0.5 rounded text-[8px] font-black text-center whitespace-nowrap shadow-md',
+                    html: '🏪 FRESHMART',
+                    iconSize: [80, 20],
+                    iconAnchor: [40, 10]
+                });
+
+                const destIcon = L.divIcon({
+                    className: 'bg-amber-500 text-zinc-950 px-1.5 py-0.5 rounded text-[8px] font-black text-center whitespace-nowrap shadow-md',
+                    html: '📍 DELIVERY',
+                    iconSize: [70, 20],
+                    iconAnchor: [35, 10]
+                });
+
+                // Add Store Marker
+                const storeMarker = L.marker([storeLat, storeLng], { icon: storeIcon }).addTo(mapInstance.current);
+
+                // Add Destination Marker (if coordinates present)
+                if (selectedOrder.address?.latitude && selectedOrder.address?.longitude) {
+                    const destMarker = L.marker([destLat, destLng], { icon: destIcon }).addTo(mapInstance.current);
+
+                    // Draw route polyline
+                    L.polyline([[storeLat, storeLng], [destLat, destLng]], {
+                        color: '#a3e635',
+                        weight: 3.5,
+                        dashArray: '5, 8'
+                    }).addTo(mapInstance.current);
+
+                    // Fit map view boundary
+                    const group = new L.featureGroup([storeMarker, destMarker]);
+                    mapInstance.current.fitBounds(group.getBounds().pad(0.2));
+                } else {
+                    mapInstance.current.setView([storeLat, storeLng], 14);
+                }
+            }
+        }, 100);
+
+        return () => {
+            clearTimeout(timer);
+            if (mapInstance.current) {
+                mapInstance.current.remove();
+                mapInstance.current = null;
+            }
+        };
+    }, [selectedOrder]);
 
     // Fetch local user metadata
     const userString = localStorage.getItem('user');
@@ -111,6 +239,10 @@ export default function PartnerDashboard() {
     const completedOrders = orders.filter(o => o.orderStatus === 'DELIVERED');
     const cancelledOrders = orders.filter(o => o.orderStatus === 'CANCELLED');
 
+    const pendingReconciliationCash = orders
+        .filter(o => o.orderStatus === 'DELIVERED' && o.paymentMethod === 'COD' && o.paymentStatus === 'PENDING')
+        .reduce((sum, o) => sum + (o.finalTotal || 0), 0);
+
     const getStatusBadge = (status) => {
         switch (status) {
             case 'DELIVERED': return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
@@ -130,28 +262,28 @@ export default function PartnerDashboard() {
         const currentStatus = order.orderStatus;
         let buttonText = '';
         let nextStatus = '';
-        let buttonColor = 'bg-primary hover:bg-primary-hover text-zinc-950';
+        let buttonColor = 'bg-primary text-zinc-950';
 
         switch (currentStatus) {
             case 'ASSIGNED':
-                buttonText = 'Start Preparing Order';
+                buttonText = 'Swipe to prepare order';
                 nextStatus = 'PREPARING';
-                buttonColor = 'bg-sky-500 hover:bg-sky-600 text-white';
+                buttonColor = 'bg-sky-500 text-white';
                 break;
             case 'PREPARING':
-                buttonText = 'Pick Up Package';
+                buttonText = 'Swipe to pick up package';
                 nextStatus = 'PICKED_UP';
-                buttonColor = 'bg-amber-500 hover:bg-amber-600 text-white';
+                buttonColor = 'bg-amber-500 text-white';
                 break;
             case 'PICKED_UP':
-                buttonText = 'Start Delivery Run';
+                buttonText = 'Swipe to start delivery';
                 nextStatus = 'OUT_FOR_DELIVERY';
-                buttonColor = 'bg-indigo-500 hover:bg-indigo-600 text-white';
+                buttonColor = 'bg-indigo-500 text-white';
                 break;
             case 'OUT_FOR_DELIVERY':
-                buttonText = 'Confirm & Complete Delivery';
+                buttonText = 'Swipe to complete delivery';
                 nextStatus = 'DELIVERED';
-                buttonColor = 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/15';
+                buttonColor = 'bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/15';
                 break;
             default:
                 return null;
@@ -159,15 +291,12 @@ export default function PartnerDashboard() {
 
         return (
             <div className="space-y-3">
-                <button
-                    type="button"
+                <SwipeSlider
+                    label={buttonText}
+                    themeColor={buttonColor}
                     disabled={updateStatusMutation.isLoading}
-                    onClick={() => updateStatusMutation.mutate({ orderId: order._id, status: nextStatus })}
-                    className={`w-full h-11 font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all text-xs cursor-pointer ${buttonColor}`}
-                >
-                    {updateStatusMutation.isLoading ? <Loader2 className="animate-spin" size={14} /> : null}
-                    {buttonText}
-                </button>
+                    onConfirm={() => updateStatusMutation.mutate({ orderId: order._id, status: nextStatus })}
+                />
 
                 {/* Cancel option */}
                 {!isCancelling ? (
@@ -204,7 +333,7 @@ export default function PartnerDashboard() {
     };
 
     return (
-        <div className="min-h-screen bg-brand-bg select-none text-brand-text flex flex-col">
+        <div className="min-h-screen bg-brand-bg text-brand-text flex flex-col">
             
             {/* Header Shell Bar */}
             <header className="sticky top-0 z-10 glass-panel border-b border-brand-border/60 py-3.5 px-4 flex items-center justify-between">
@@ -223,14 +352,14 @@ export default function PartnerDashboard() {
                     <button
                         onClick={handleToggleDuty}
                         disabled={toggleAvailabilityMutation.isLoading}
-                        className={`h-8 px-3 rounded-full border text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer ${
+                        className={`h-8 px-3.5 rounded-xl text-[10px] font-black flex items-center gap-1.5 transition-all cursor-pointer duration-300 shadow-md ${
                             isOnline 
-                                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
-                                : 'bg-brand-card text-brand-muted border-brand-border'
+                                ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-zinc-950 shadow-emerald-500/20 active:scale-95' 
+                                : 'bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-rose-500/20 active:scale-95'
                         }`}
                     >
-                        <Power size={11} />
-                        {isOnline ? 'On Duty' : 'Off Duty'}
+                        <span className={`w-1.5 h-1.5 rounded-full bg-white ${isOnline ? 'animate-ping' : ''}`} />
+                        {isOnline ? 'ON DUTY' : 'OFF DUTY'}
                     </button>
 
                     <button
@@ -248,20 +377,41 @@ export default function PartnerDashboard() {
                 
                 {/* Visual statistics strip cards */}
                 {!selectedOrder && (
-                    <div className="grid grid-cols-3 gap-3">
-                        <div className="glass-panel p-3.5 rounded-2xl border border-brand-border/60 text-center space-y-1">
-                            <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider block">Active</span>
-                            <div className="text-lg font-extrabold text-primary">{activeOrders.length}</div>
+                    <>
+                        <div className="grid grid-cols-3 gap-3">
+                            <div className="glass-panel p-3.5 rounded-2xl border border-brand-border/60 text-center space-y-1">
+                                <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider block">Active</span>
+                                <div className="text-lg font-extrabold text-primary">{activeOrders.length}</div>
+                            </div>
+                            <div className="glass-panel p-3.5 rounded-2xl border border-brand-border/60 text-center space-y-1">
+                                <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider block">Completed</span>
+                                <div className="text-lg font-extrabold text-emerald-500">{completedOrders.length}</div>
+                            </div>
+                            <div className="glass-panel p-3.5 rounded-2xl border border-brand-border/60 text-center space-y-1">
+                                <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider block">Cancelled</span>
+                                <div className="text-lg font-extrabold text-red-500">{cancelledOrders.length}</div>
+                            </div>
                         </div>
-                        <div className="glass-panel p-3.5 rounded-2xl border border-brand-border/60 text-center space-y-1">
-                            <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider block">Completed</span>
-                            <div className="text-lg font-extrabold text-emerald-500">{completedOrders.length}</div>
+
+                        {/* COD Cash Wallet Card */}
+                        <div className="glass-panel p-4 rounded-2xl border border-brand-border/60 flex items-center justify-between bg-gradient-to-b from-brand-card to-brand-card/75">
+                            <div className="space-y-1">
+                                <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider flex items-center gap-1">
+                                    <Coins size={11} className="text-amber-500" /> Pending Cash Handover
+                                </span>
+                                <div className="text-xl font-extrabold text-brand-text">
+                                    ₹{pendingReconciliationCash.toLocaleString()}
+                                </div>
+                            </div>
+                            <div className={`px-2.5 py-1 rounded-xl text-[9px] font-bold border transition-all ${
+                                pendingReconciliationCash > 0
+                                    ? 'bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse'
+                                    : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                            }`}>
+                                {pendingReconciliationCash > 0 ? 'Reconciliation Required' : 'Ledger Settled'}
+                            </div>
                         </div>
-                        <div className="glass-panel p-3.5 rounded-2xl border border-brand-border/60 text-center space-y-1">
-                            <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider block">Cancelled</span>
-                            <div className="text-lg font-extrabold text-red-500">{cancelledOrders.length}</div>
-                        </div>
-                    </div>
+                    </>
                 )}
 
                 {/* Active Deliveries Header */}
@@ -464,6 +614,15 @@ export default function PartnerDashboard() {
                                     )}
                                     <div className="text-primary">Delivery Contact: {selectedOrder.address?.phone}</div>
                                 </div>
+
+                                {/* Interactive Route Map */}
+                                <div className="pl-2 pr-2 py-1 relative z-0">
+                                    <div 
+                                        ref={mapContainerRef} 
+                                        className="w-full h-40 rounded-xl border border-brand-border/40 overflow-hidden relative" 
+                                    />
+                                </div>
+
                                 <div className="pl-2 pt-1.5">
                                     <a
                                         href={`https://www.google.com/maps/dir/?api=1&destination=${selectedOrder.address?.latitude},${selectedOrder.address?.longitude}`}

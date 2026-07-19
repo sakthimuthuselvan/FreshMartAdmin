@@ -8,6 +8,9 @@ import CategoriesPage from './pages/CategoriesPage';
 import ProductsPage from './pages/ProductsPage';
 import OrdersPage from './pages/OrdersPage';
 import PartnersPage from './pages/PartnersPage';
+import SettingsPage from './pages/SettingsPage';
+import BroadcastPage from './pages/BroadcastPage';
+import ManagementPage from './pages/ManagementPage';
 
 function App() {
   return (
@@ -28,6 +31,16 @@ function App() {
           <Route path="products" element={<ProductsPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="partners" element={<PartnersPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="broadcast" element={<BroadcastPage />} />
+          <Route 
+            path="management" 
+            element={
+              <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
+                <ManagementPage />
+              </ProtectedRoute>
+            } 
+          />
         </Route>
         
         <Route

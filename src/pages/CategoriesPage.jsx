@@ -276,7 +276,7 @@ export default function CategoriesPage() {
     ];
 
     return (
-        <div className="p-6 space-y-6 select-none">
+        <div className="p-6 space-y-6">
             {/* Top Header */}
             <div className="flex items-center justify-between">
                 <div>

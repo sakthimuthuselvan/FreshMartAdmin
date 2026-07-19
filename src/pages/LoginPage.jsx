@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { useTheme } from '../contexts/ThemeContext';
 import { Mail, Phone, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, ChevronLeft, Sun, Moon } from 'lucide-react';
+import { auth } from '../lib/firebase';
+import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
 
 export default function LoginPage() {
     const [identifier, setIdentifier] = useState('');
@@ -12,8 +14,20 @@ export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [confirmationResult, setConfirmationResult] = useState(null);
     const navigate = useNavigate();
     const { theme, toggleTheme } = useTheme();
+
+    const setupRecaptcha = () => {
+        if (!window.recaptchaVerifier) {
+            window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+                size: 'invisible',
+                callback: (response) => {
+                    // reCAPTCHA solved
+                }
+            });
+        }
+    };
 
     // Check if user session is already active
     useEffect(() => {
@@ -53,14 +67,25 @@ export default function LoginPage() {
         } else if (isPhone(val)) {
             setLoading(true);
             try {
-                const res = await api.post('/partner/send-otp', { phone: val });
-                // Log simulated OTP for developer visibility in console
-                if (res.data.otp) {
-                    console.log(`🔑 [MOCK OTP]: ${res.data.otp}`);
-                }
+                setupRecaptcha();
+                const appVerifier = window.recaptchaVerifier;
+                const formatPhone = `+91${val}`;
+                console.log(`[Firebase Phone Auth] Trying real SMS via Firebase to ${formatPhone}...`);
+                const confirmation = await signInWithPhoneNumber(auth, formatPhone, appVerifier);
+                setConfirmationResult(confirmation);
                 setStep('otp');
-            } catch (err) {
-                setError(err.response?.data?.error || 'Failed to send OTP. Try again.');
+            } catch (firebaseErr) {
+                console.warn('[Firebase Web Auth] Real SMS failed or not configured. Falling back to Mock OTP:', firebaseErr.message);
+                try {
+                    const res = await api.post('/partner/send-otp', { phone: val });
+                    if (res.data.otp) {
+                        console.log(`🔑 [MOCK OTP]: ${res.data.otp}`);
+                    }
+                    setConfirmationResult(null);
+                    setStep('otp');
+                } catch (err) {
+                    setError(err.response?.data?.error || 'Failed to send OTP. Try again.');
+                }
             } finally {
                 setLoading(false);
             }
@@ -103,23 +128,44 @@ export default function LoginPage() {
         setLoading(true);
 
         try {
-            const res = await api.post('/partner/verify-otp', {
-                phone: identifier.trim(),
-                otp
-            });
+            if (confirmationResult) {
+                console.log(`[Firebase Auth Client] Verifying OTP: ${otp}`);
+                const userCredential = await confirmationResult.confirm(otp);
+                const idToken = await userCredential.user.getIdToken();
 
-            localStorage.setItem('token', res.data.token);
-            localStorage.setItem('user', JSON.stringify({
-                id: res.data.partner.id,
-                name: res.data.partner.name,
-                phone: res.data.partner.phone,
-                role: 'DELIVERY_PARTNER'
-            }));
+                console.log('[Firebase Auth Client] Exchanging token with backend server...');
+                const res = await api.post('/partner/verify-otp', {
+                    firebaseToken: idToken
+                });
 
-            // Navigate to partner panel
-            navigate('/partner/dashboard');
+                localStorage.setItem('token', res.data.token);
+                localStorage.setItem('user', JSON.stringify({
+                    id: res.data.partner.id,
+                    name: res.data.partner.name,
+                    phone: res.data.partner.phone,
+                    role: 'DELIVERY_PARTNER'
+                }));
+
+                navigate('/partner/dashboard');
+            } else {
+                const res = await api.post('/partner/verify-otp', {
+                    phone: identifier.trim(),
+                    otp
+                });
+
+                localStorage.setItem('token', res.data.token);
+                localStorage.setItem('user', JSON.stringify({
+                    id: res.data.partner.id,
+                    name: res.data.partner.name,
+                    phone: res.data.partner.phone,
+                    role: 'DELIVERY_PARTNER'
+                }));
+
+                navigate('/partner/dashboard');
+            }
         } catch (err) {
-            setError(err.response?.data?.error || 'Invalid or expired OTP.');
+            console.error('[Firebase Auth Verification Error]:', err);
+            setError(err.response?.data?.error || err.message || 'Invalid or expired OTP.');
         } finally {
             setLoading(false);
         }
@@ -133,7 +179,8 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="relative flex items-center justify-center min-h-screen bg-brand-bg p-4 overflow-hidden select-none transition-colors duration-300">
+        <div className="relative flex items-center justify-center min-h-screen bg-brand-bg p-4 overflow-hidden transition-colors duration-300">
+            <div id="recaptcha-container"></div>
             {/* Glowing background shapes */}
             <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse-slow"></div>
             <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '2s' }}></div>
@@ -264,7 +311,11 @@ export default function LoginPage() {
                                     <Lock size={16} />
                                 </div>
                             </div>
-                            <p className="text-[10px] text-brand-muted/70">Enter the mock code 123456 to verify.</p>
+                            <p className="text-[10px] text-brand-muted/70">
+                                {confirmationResult 
+                                    ? 'Enter the real verification code sent to your mobile phone.' 
+                                    : 'Enter the mock code 123456 to verify.'}
+                            </p>
                         </div>
 
                         <button

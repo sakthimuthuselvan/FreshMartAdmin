@@ -163,7 +163,7 @@ export default function PartnersPage() {
     ];
 
     return (
-        <div className="p-6 space-y-6 select-none">
+        <div className="p-6 space-y-6">
             {/* Page Header */}
             <div>
                 <h2 className="text-2xl font-bold tracking-tight text-brand-text">Delivery Partners</h2>

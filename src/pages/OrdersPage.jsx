@@ -18,7 +18,8 @@ import {
     UserCheck,
     CheckCircle2,
     Copy,
-    Check
+    Check,
+    Download
 } from 'lucide-react';
 
 const STATUS_OPTIONS = [
@@ -36,6 +37,9 @@ export default function OrdersPage() {
     const queryClient = useQueryClient();
     const [searchParams, setSearchParams] = useSearchParams();
     const [selectedStatus, setSelectedStatus] = useState('');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
+    const [sortOrder, setSortOrder] = useState('desc');
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [assigneeId, setAssigneeId] = useState('');
     const [assignError, setAssignError] = useState('');
@@ -43,16 +47,82 @@ export default function OrdersPage() {
 
     const queryOrderId = searchParams.get('orderId');
 
-    // 1. Fetch Orders (filtered by status)
-    const { data: ordersData, isLoading: ordersLoading } = useQuery({
-        queryKey: ['adminOrdersList', selectedStatus],
+    // 1. Fetch Orders (filtered by status and dates)
+    const { data: responseData, isLoading: ordersLoading } = useQuery({
+        queryKey: ['adminOrdersList', selectedStatus, startDate, endDate],
         queryFn: async () => {
-            const params = selectedStatus ? { status: selectedStatus } : {};
+            const params = {};
+            if (selectedStatus) params.status = selectedStatus;
+            if (startDate) params.startDate = startDate;
+            if (endDate) params.endDate = endDate;
             const res = await api.get('/orders/admin', { params });
-            return res.data.orders;
+            return res.data;
         }
     });
-    const orders = ordersData || [];
+    const orders = responseData?.orders || [];
+    const totalEarnings = responseData?.totalEarnings || 0;
+
+    const sortedOrders = [...orders].sort((a, b) => {
+        const dateA = new Date(a.createdAt);
+        const dateB = new Date(b.createdAt);
+        return sortOrder === 'asc' ? dateA - dateB : dateB - dateA;
+    });
+
+    const formatDateToDMY = (dateString) => {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+    };
+
+    const formatDateTimeToDMY = (dateString) => {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        
+        let hours = date.getHours();
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12; // the hour '0' should be '12'
+        const strHours = String(hours).padStart(2, '0');
+        
+        return `${day}/${month}/${year} ${strHours}:${minutes} ${ampm}`;
+    };
+
+    const handleExportCSV = () => {
+        if (orders.length === 0) return;
+
+        // Construct CSV rows
+        const headers = ["Order Number", "Customer Name", "Customer Phone", "Date & Time", "Items Count", "Subtotal", "Delivery Charge", "Grand Total", "Status", "Delivery Agent"];
+        const rows = orders.map(order => [
+            order.orderNumber,
+            order.customerId?.name || "N/A",
+            order.customerId?.phone || "N/A",
+            formatDateTimeToDMY(order.createdAt),
+            order.items?.length || 0,
+            `₹${order.totalPrice}`,
+            `₹${order.deliveryCharge}`,
+            `₹${order.finalTotal}`,
+            order.orderStatus,
+            order.deliveryPartnerId?.name || "Unassigned"
+        ]);
+
+        const csvContent = "data:text/csv;charset=utf-8," 
+            + [headers.join(","), ...rows.map(e => e.map(val => `"${val.toString().replace(/"/g, '""')}"`).join(","))].join("\n");
+        
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `FreshMart_Orders_Report_${startDate || 'All'}_to_${endDate || 'All'}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
     // 2. Fetch Active Delivery Partners
     const { data: partnersData } = useQuery({
@@ -142,11 +212,22 @@ export default function OrdersPage() {
         },
         {
             accessorKey: 'createdAt',
-            header: 'DATE',
+            header: () => (
+                <button
+                    onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
+                    className="flex items-center gap-1 hover:text-brand-text transition-colors font-semibold cursor-pointer text-left focus:outline-none"
+                    type="button"
+                >
+                    DATE & TIME 
+                    <span className="text-primary font-bold">
+                        {sortOrder === 'asc' ? ' ↑' : ' ↓'}
+                    </span>
+                </button>
+            ),
             cell: ({ row }) => (
-                <div className="text-[10px] text-brand-muted flex items-center gap-1">
+                <div className="text-[10px] text-brand-muted flex items-center gap-1 font-mono">
                     <Calendar size={10} />
-                    {new Date(row.original.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                    {formatDateTimeToDMY(row.original.createdAt)}
                 </div>
             )
         },
@@ -156,6 +237,21 @@ export default function OrdersPage() {
             cell: ({ row }) => (
                 <span className="font-extrabold text-brand-text">₹{row.original.finalTotal}</span>
             )
+        },
+        {
+            accessorKey: 'deliveryPartnerId',
+            header: 'DELIVERED BY',
+            cell: ({ row }) => {
+                const partner = row.original.deliveryPartnerId;
+                return partner ? (
+                    <div>
+                        <div className="font-semibold text-brand-text">{partner.name}</div>
+                        <div className="text-[10px] text-brand-muted">{partner.phone}</div>
+                    </div>
+                ) : (
+                    <span className="text-[10px] text-brand-muted italic">Unassigned</span>
+                );
+            }
         },
         {
             accessorKey: 'orderStatus',
@@ -191,7 +287,7 @@ export default function OrdersPage() {
     ];
 
     return (
-        <div className="p-6 space-y-6 select-none">
+        <div className="p-6 space-y-6">
             {/* Top Page Header */}
             <div>
                 <h2 className="text-2xl font-bold tracking-tight text-brand-text">Orders</h2>
@@ -218,6 +314,96 @@ export default function OrdersPage() {
                 ))}
             </div>
 
+            {/* Date Filters & Earnings Summary Bar */}
+            <div className="glass-panel p-4 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-col gap-1">
+                        <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider">Start Date</span>
+                        <div 
+                            className="relative cursor-pointer min-w-[145px] h-9 px-3 bg-brand-bg hover:bg-brand-card/60 border border-brand-border rounded-lg flex items-center justify-between transition-all"
+                            onClick={(e) => {
+                                const input = e.currentTarget.querySelector('input');
+                                if (input) input.showPicker();
+                            }}
+                        >
+                            <div className="flex items-center gap-2 pointer-events-none">
+                                <Calendar size={13} className="text-brand-muted" />
+                                <span className="text-xs font-semibold text-brand-text font-mono">
+                                    {startDate ? formatDateToDMY(startDate) : "Select date..."}
+                                </span>
+                            </div>
+                            <input
+                                type="date"
+                                value={startDate}
+                                onChange={(e) => {
+                                    setStartDate(e.target.value);
+                                    setSelectedOrder(null);
+                                }}
+                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                            />
+                        </div>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider">End Date</span>
+                        <div 
+                            className="relative cursor-pointer min-w-[145px] h-9 px-3 bg-brand-bg hover:bg-brand-card/60 border border-brand-border rounded-lg flex items-center justify-between transition-all"
+                            onClick={(e) => {
+                                const input = e.currentTarget.querySelector('input');
+                                if (input) input.showPicker();
+                            }}
+                        >
+                            <div className="flex items-center gap-2 pointer-events-none">
+                                <Calendar size={13} className="text-brand-muted" />
+                                <span className="text-xs font-semibold text-brand-text font-mono">
+                                    {endDate ? formatDateToDMY(endDate) : "Select date..."}
+                                </span>
+                            </div>
+                            <input
+                                type="date"
+                                value={endDate}
+                                onChange={(e) => {
+                                    setEndDate(e.target.value);
+                                    setSelectedOrder(null);
+                                }}
+                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                            />
+                        </div>
+                    </div>
+                    {(startDate || endDate) && (
+                        <button
+                            onClick={() => {
+                                setStartDate('');
+                                setEndDate('');
+                                setSelectedOrder(null);
+                            }}
+                            className="h-9 px-3 border border-brand-border hover:bg-brand-card rounded-lg text-xs font-semibold text-brand-text cursor-pointer mt-4 transition-all"
+                            type="button"
+                        >
+                            Reset Date
+                        </button>
+                    )}
+                </div>
+
+                <div className="flex items-center gap-4 flex-wrap md:flex-nowrap">
+                    {/* Range Earnings display */}
+                    <div className="px-4 py-2 bg-emerald-500/5 border border-emerald-500/10 rounded-xl flex flex-col">
+                        <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider">Range Earnings</span>
+                        <span className="text-sm font-extrabold text-emerald-500">₹{totalEarnings.toLocaleString()}</span>
+                    </div>
+
+                    {/* Export CSV button */}
+                    <button
+                        onClick={handleExportCSV}
+                        disabled={orders.length === 0}
+                        className="h-10 px-4 bg-primary hover:bg-primary-hover text-zinc-950 font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all text-xs cursor-pointer disabled:opacity-50 disabled:pointer-events-none mt-auto"
+                        type="button"
+                    >
+                        <Download size={14} />
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
             {/* Split Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
@@ -225,7 +411,7 @@ export default function OrdersPage() {
                 <div className="lg:col-span-2 glass-panel rounded-2xl p-5 space-y-4 h-fit">
                     <DataTable
                         columns={columns}
-                        data={orders}
+                        data={sortedOrders}
                         isLoading={ordersLoading}
                         emptyStateIcon={ClipboardList}
                         emptyStateTitle="No orders found"

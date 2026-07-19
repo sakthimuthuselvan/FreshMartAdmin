@@ -12,7 +12,9 @@ import {
     X, 
     Sun, 
     Moon, 
-    ShieldAlert 
+    ShieldAlert,
+    Settings,
+    Send
 } from 'lucide-react';
 
 export default function AdminLayout() {
@@ -35,7 +37,10 @@ export default function AdminLayout() {
         { name: 'Categories', path: '/admin/categories', icon: FolderKanban },
         { name: 'Products', path: '/admin/products', icon: ShoppingBag },
         { name: 'Orders', path: '/admin/orders', icon: ClipboardList },
-        { name: 'Delivery Partners', path: '/admin/partners', icon: Users2 }
+        { name: 'Delivery Partners', path: '/admin/partners', icon: Users2 },
+        { name: 'Staff Management', path: '/admin/management', icon: Users2 },
+        { name: 'Settings', path: '/admin/settings', icon: Settings },
+        { name: 'Push Campaigns', path: '/admin/broadcast', icon: Send }
     ];
 
     const handleLogout = () => {
