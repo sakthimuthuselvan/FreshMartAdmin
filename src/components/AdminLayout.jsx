@@ -14,7 +14,9 @@ import {
     Moon, 
     ShieldAlert,
     Settings,
-    Send
+    Send,
+    Sparkles,
+    BarChart3
 } from 'lucide-react';
 
 export default function AdminLayout() {
@@ -34,6 +36,8 @@ export default function AdminLayout() {
 
     const navigation = [
         { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
+        { name: 'Sales & Analytics', path: '/admin/analytics', icon: BarChart3, roles: ['SUPER_ADMIN'] },
+        { name: 'Hero Banners', path: '/admin/banners', icon: Sparkles },
         { name: 'Categories', path: '/admin/categories', icon: FolderKanban },
         { name: 'Products', path: '/admin/products', icon: ShoppingBag },
         { name: 'Orders', path: '/admin/orders', icon: ClipboardList },
@@ -41,7 +45,7 @@ export default function AdminLayout() {
         { name: 'Staff Management', path: '/admin/management', icon: Users2 },
         { name: 'Settings', path: '/admin/settings', icon: Settings },
         { name: 'Push Campaigns', path: '/admin/broadcast', icon: Send }
-    ];
+    ].filter(item => !item.roles || item.roles.includes(user.role));
 
     const handleLogout = () => {
         localStorage.clear();

@@ -9,7 +9,8 @@ export default function DataTable({
     renderMobileCard,
     emptyStateIcon: EmptyIcon = Folder,
     emptyStateTitle = 'No records found',
-    emptyStateDescription = 'There are no items to display in this list.'
+    emptyStateDescription = 'There are no items to display in this list.',
+    getRowClassName
 }) {
     const table = useReactTable({
         data,
@@ -54,7 +55,12 @@ export default function DataTable({
                     </thead>
                     <tbody className="divide-y divide-brand-border/60">
                         {table.getRowModel().rows.map(row => (
-                            <tr key={row.id} className="text-brand-text hover:bg-brand-bg/20 transition-colors">
+                            <tr 
+                                key={row.id} 
+                                className={`text-brand-text hover:bg-brand-bg/20 transition-all duration-300 ${
+                                    getRowClassName ? getRowClassName(row.original) : ''
+                                }`}
+                            >
                                 {row.getVisibleCells().map(cell => (
                                     <td key={cell.id} className="py-3.5 pr-3">
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}

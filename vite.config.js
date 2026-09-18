@@ -9,6 +9,10 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  server: {
+    host: true, // Listens on 0.0.0.0 so mobile devices on local Wi-Fi can connect
+    port: 5173,
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src')

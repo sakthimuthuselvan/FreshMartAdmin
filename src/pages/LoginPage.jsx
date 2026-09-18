@@ -4,7 +4,7 @@ import api from '../lib/api';
 import { useTheme } from '../contexts/ThemeContext';
 import { Mail, Phone, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, ChevronLeft, Sun, Moon } from 'lucide-react';
 import { auth } from '../lib/firebase';
-import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
+import { RecaptchaVerifier, signInWithPhoneNumber, getIdToken } from 'firebase/auth';
 
 export default function LoginPage() {
     const [identifier, setIdentifier] = useState('');
@@ -131,7 +131,7 @@ export default function LoginPage() {
             if (confirmationResult) {
                 console.log(`[Firebase Auth Client] Verifying OTP: ${otp}`);
                 const userCredential = await confirmationResult.confirm(otp);
-                const idToken = await userCredential.user.getIdToken();
+                const idToken = await getIdToken(userCredential.user);
 
                 console.log('[Firebase Auth Client] Exchanging token with backend server...');
                 const res = await api.post('/partner/verify-otp', {

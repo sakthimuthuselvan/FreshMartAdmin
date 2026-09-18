@@ -11,7 +11,8 @@ import {
     UserCheck, 
     Loader2, 
     AlertCircle,
-    Calendar
+    Calendar,
+    Coins
 } from 'lucide-react';
 
 const STATUS_FILTERS = [
@@ -26,17 +27,28 @@ export default function PartnersPage() {
     const [statusFilter, setStatusFilter] = useState('');
     const [actionError, setActionError] = useState('');
     const [loadingId, setLoadingId] = useState(null);
+    const [reconcilePartner, setReconcilePartner] = useState(null);
+
+    const reconcileMutation = useMutation({
+        mutationFn: async (partnerId) => {
+            const res = await api.patch(`/admin/partners/${partnerId}/reconcile`);
+            return res.data;
+        },
+        onSuccess: () => {
+            setReconcilePartner(null);
+            queryClient.invalidateQueries({ queryKey: ['adminPartnersList'] });
+            queryClient.invalidateQueries({ queryKey: ['adminDashboardStats'] });
+        },
+        onError: (err) => {
+            setActionError(err.response?.data?.error || 'Failed to reconcile partner cash.');
+        }
+    });
 
     // 1. Fetch Delivery Partners
     const { data: partnersData, isLoading } = useQuery({
         queryKey: ['adminPartnersList', statusFilter],
         queryFn: async () => {
             const params = statusFilter ? { status: statusFilter } : {};
-            const res = await api.get('/partners', { params }); // Wait! Endpoint /partners in Admin context? Or /admin/partners?
-            // Let's verify: In routes/admin.js: router.get('/partners', protectAdmin, authorize(...), getPartners)
-            // But the axios baseURL is /api. Wait! So the route is /api/admin/partners!
-            // Let's check api.js: baseURL is /api. So calling api.get('/admin/partners') hits /api/admin/partners!
-            // Yes! The route is /admin/partners! Let's make sure we request '/admin/partners'.
             const response = await api.get('/admin/partners', { params });
             return response.data.partners;
         }
@@ -101,6 +113,15 @@ export default function PartnersPage() {
             )
         },
         {
+            accessorKey: 'pendingCash',
+            header: 'PENDING CASH',
+            cell: ({ row }) => (
+                <span className={row.original.pendingCash > 0 ? 'text-amber-500 font-extrabold bg-amber-500/10 border border-amber-500/15 px-2.5 py-0.5 rounded-lg text-xs' : 'text-brand-muted font-medium'}>
+                    ₹{(row.original.pendingCash || 0).toLocaleString()}
+                </span>
+            )
+        },
+        {
             accessorKey: 'status',
             header: 'APPROVAL STATUS',
             cell: ({ row }) => (
@@ -139,12 +160,22 @@ export default function PartnersPage() {
                                     </>
                                 )}
                                 {partner.status === 'active' && (
-                                    <button
-                                        onClick={() => handleStatusChange(partner._id, 'inactive')}
-                                        className="px-2.5 py-1 text-[10px] font-bold text-red-600 hover:text-red-500 bg-red-500/5 hover:bg-red-500/10 border border-red-500/10 rounded cursor-pointer transition-all flex items-center gap-0.5"
-                                    >
-                                        <UserX size={12} /> Suspend Agent
-                                    </button>
+                                    <div className="flex items-center gap-1.5">
+                                        {partner.pendingCash > 0 && (
+                                            <button
+                                                onClick={() => setReconcilePartner(partner)}
+                                                className="px-2.5 py-1 text-[10px] font-bold text-amber-500 hover:text-amber-400 bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/10 rounded cursor-pointer transition-all flex items-center gap-0.5"
+                                            >
+                                                <Coins size={12} /> Reconcile Cash
+                                            </button>
+                                        )}
+                                        <button
+                                            onClick={() => handleStatusChange(partner._id, 'inactive')}
+                                            className="px-2.5 py-1 text-[10px] font-bold text-red-600 hover:text-red-500 bg-red-500/5 hover:bg-red-500/10 border border-red-500/10 rounded cursor-pointer transition-all flex items-center gap-0.5"
+                                        >
+                                            <UserX size={12} /> Suspend Agent
+                                        </button>
+                                    </div>
                                 )}
                                 {partner.status === 'inactive' && (
                                     <button
@@ -220,12 +251,21 @@ export default function PartnersPage() {
                                     </div>
                                 </div>
 
+                                {partner.pendingCash > 0 && (
+                                    <div className="flex items-center justify-between text-xs py-1 border-t border-brand-border/20">
+                                        <span className="text-brand-muted font-medium">Pending Cash:</span>
+                                        <span className="text-amber-500 font-extrabold bg-amber-500/10 border border-amber-500/15 px-2 py-0.5 rounded-md text-[10px]">
+                                            ₹{(partner.pendingCash || 0).toLocaleString()}
+                                        </span>
+                                    </div>
+                                )}
+
                                 <div className="flex items-center justify-between border-t border-brand-border/40 pt-2.5">
                                     <span className="text-[10px] text-brand-muted flex items-center gap-1">
                                         <Phone size={10} className="text-primary" /> {partner.phone}
                                     </span>
                                     
-                                    <div className="flex gap-1">
+                                    <div className="flex gap-1 flex-wrap">
                                         {isMutating ? (
                                             <Loader2 className="animate-spin text-primary self-center" size={14} />
                                         ) : (
@@ -247,12 +287,22 @@ export default function PartnersPage() {
                                                     </>
                                                 )}
                                                 {partner.status === 'active' && (
-                                                    <button
-                                                        onClick={() => handleStatusChange(partner._id, 'inactive')}
-                                                        className="px-2 py-0.5 text-[9px] font-bold text-red-600 bg-red-500/5 border border-red-500/10 rounded cursor-pointer transition-all"
-                                                    >
-                                                        Suspend
-                                                    </button>
+                                                    <div className="flex items-center gap-1">
+                                                        {partner.pendingCash > 0 && (
+                                                            <button
+                                                                onClick={() => setReconcilePartner(partner)}
+                                                                className="px-2 py-0.5 text-[9px] font-bold text-amber-500 bg-amber-500/5 border border-amber-500/10 rounded cursor-pointer transition-all flex items-center gap-0.5"
+                                                            >
+                                                                Reconcile
+                                                            </button>
+                                                        )}
+                                                        <button
+                                                            onClick={() => handleStatusChange(partner._id, 'inactive')}
+                                                            className="px-2 py-0.5 text-[9px] font-bold text-red-600 bg-red-500/5 border border-red-500/10 rounded cursor-pointer transition-all"
+                                                        >
+                                                            Suspend
+                                                        </button>
+                                                    </div>
                                                 )}
                                                 {partner.status === 'inactive' && (
                                                     <button
@@ -271,6 +321,52 @@ export default function PartnersPage() {
                     }}
                 />
             </div>
+
+            {/* Cash Reconciliation Confirmation Modal */}
+            {reconcilePartner && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    {/* Backdrop */}
+                    <div 
+                        className="absolute inset-0 bg-black/40 backdrop-blur-sm" 
+                        onClick={() => !reconcileMutation.isLoading && setReconcilePartner(null)}
+                    />
+                    
+                    {/* Modal Content */}
+                    <div className="glass-panel w-full max-w-sm rounded-2xl p-6 relative z-10 space-y-4">
+                        <div className="w-12 h-12 bg-amber-500/10 border border-amber-500/15 text-amber-500 rounded-full flex items-center justify-center mx-auto animate-pulse">
+                            <Coins size={22} />
+                        </div>
+                        <div className="text-center space-y-1">
+                            <h3 className="text-sm font-bold text-brand-text">Reconcile COD Cash?</h3>
+                            <p className="text-xs text-brand-muted">
+                                Confirm physical collection of <span className="font-extrabold text-primary">₹{(reconcilePartner.pendingCash || 0).toLocaleString()}</span> from <span className="font-bold text-brand-text">{reconcilePartner.name}</span>.
+                            </p>
+                            <p className="text-[10px] text-brand-muted pt-1 text-left leading-normal p-2.5 bg-brand-bg/40 border border-brand-border/60 rounded-xl">
+                                This will reset the rider's pending balance to ₹0 and mark their delivered COD orders as completed in the database ledger.
+                            </p>
+                        </div>
+                        <div className="flex items-center justify-end gap-2 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => setReconcilePartner(null)}
+                                disabled={reconcileMutation.isLoading}
+                                className="h-9 px-3 border border-brand-border hover:bg-brand-card rounded-lg text-xs font-semibold text-brand-text cursor-pointer disabled:opacity-50 transition-all"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => reconcileMutation.mutate(reconcilePartner._id)}
+                                disabled={reconcileMutation.isLoading}
+                                className="h-9 px-4 bg-amber-500 hover:bg-amber-600 text-zinc-950 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50 transition-all flex items-center gap-1.5"
+                            >
+                                {reconcileMutation.isLoading ? <Loader2 className="animate-spin" size={12} /> : null}
+                                Confirm Collection
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
