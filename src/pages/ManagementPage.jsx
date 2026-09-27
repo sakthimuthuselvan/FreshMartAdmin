@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import api from '../lib/api';
 import { useTheme } from '../contexts/ThemeContext';
-import { 
-    UserPlus, 
-    Users2, 
-    ShieldAlert, 
-    Send, 
-    RefreshCw, 
-    KeyRound, 
-    Smartphone, 
-    Mail, 
-    Truck, 
-    UserCheck, 
+import {
+    UserPlus,
+    Users2,
+    ShieldAlert,
+    Send,
+    RefreshCw,
+    KeyRound,
+    Smartphone,
+    Mail,
+    Truck,
+    UserCheck,
     Calendar,
     ChevronRight,
     AlertCircle,
@@ -37,7 +37,7 @@ export default function ManagementPage() {
             const parsed = JSON.parse(userString);
             userRole = parsed.role || 'ADMIN';
             currentAdminId = parsed.id || '';
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // Active Tab state
@@ -277,17 +277,17 @@ export default function ManagementPage() {
 
     // Directory list filtering logic
     const filteredPartners = partners.filter((p) => {
-        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                              p.phone.includes(searchQuery) ||
-                              (p.email && p.email.toLowerCase().includes(searchQuery.toLowerCase()));
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            p.phone.includes(searchQuery) ||
+            (p.email && p.email.toLowerCase().includes(searchQuery.toLowerCase()));
         const matchesVehicle = vehicleFilter === 'all' || p.vehicleType === vehicleFilter;
         const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
         return matchesSearch && matchesVehicle && matchesStatus;
     });
 
     const filteredAdmins = admins.filter((a) => {
-        return a.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-               a.email.toLowerCase().includes(searchQuery.toLowerCase());
+        return a.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            a.email.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
     // Counts for stats
@@ -507,11 +507,10 @@ export default function ManagementPage() {
                                         key={veh.id}
                                         type="button"
                                         onClick={() => setPartnerVehicle(veh.id)}
-                                        className={`py-1.5 text-[9px] font-bold rounded-lg transition-all cursor-pointer ${
-                                            partnerVehicle === veh.id
+                                        className={`py-1.5 text-[9px] font-bold rounded-lg transition-all cursor-pointer ${partnerVehicle === veh.id
                                                 ? 'bg-primary text-zinc-950 shadow-sm font-black'
                                                 : 'text-brand-muted hover:text-brand-text'
-                                        }`}
+                                            }`}
                                     >
                                         {veh.label}
                                     </button>
@@ -616,7 +615,7 @@ export default function ManagementPage() {
 
     return (
         <div className="p-6 max-w-6xl mx-auto space-y-6 transition-colors duration-300 relative">
-            
+
             {/* Header section with Dynamic Titles */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-brand-border pb-5">
                 <div>
@@ -642,21 +641,19 @@ export default function ManagementPage() {
                         <div className="flex bg-brand-card/40 p-1 rounded-xl border border-brand-border">
                             <button
                                 onClick={() => { setActiveTab('partners'); handleCloseModal(); setSearchQuery(''); }}
-                                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                                    activeTab === 'partners'
+                                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${activeTab === 'partners'
                                         ? 'bg-primary text-zinc-950 shadow-sm font-black'
                                         : 'text-brand-muted hover:text-brand-text'
-                                }`}
+                                    }`}
                             >
                                 <Truck size={12} /> Riders
                             </button>
                             <button
                                 onClick={() => { setActiveTab('managers'); handleCloseModal(); setSearchQuery(''); }}
-                                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                                    activeTab === 'managers'
+                                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${activeTab === 'managers'
                                         ? 'bg-primary text-zinc-950 shadow-sm font-black'
                                         : 'text-brand-muted hover:text-brand-text'
-                                }`}
+                                    }`}
                             >
                                 <UserCheck size={12} /> Managers
                             </button>
@@ -738,11 +735,10 @@ export default function ManagementPage() {
                                     key={s.id}
                                     type="button"
                                     onClick={() => setStatusFilter(s.id)}
-                                    className={`px-3 py-1 text-[10px] font-black rounded-lg transition-all cursor-pointer ${
-                                        statusFilter === s.id
+                                    className={`px-3 py-1 text-[10px] font-black rounded-lg transition-all cursor-pointer ${statusFilter === s.id
                                             ? 'bg-brand-card shadow-sm text-brand-text border border-brand-border/40 font-black'
                                             : 'text-brand-muted hover:text-brand-text'
-                                    }`}
+                                        }`}
                                 >
                                     {s.label}
                                 </button>
@@ -754,7 +750,7 @@ export default function ManagementPage() {
 
             {/* Main directory layout split list */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
+
                 {/* Left Pane: Staff Directory Grid List */}
                 <div className="lg:col-span-7 w-full">
                     <div className="glass-panel border border-brand-border rounded-2xl p-5 min-h-[460px] flex flex-col justify-between">
@@ -784,11 +780,10 @@ export default function ManagementPage() {
                                             <div
                                                 key={partner._id}
                                                 onClick={() => setSelectedProfile({ ...partner, role: 'DELIVERY_PARTNER' })}
-                                                className={`p-3.5 bg-brand-card/30 border rounded-xl flex items-center justify-between hover:bg-brand-card/75 transition-all cursor-pointer ${
-                                                    selectedProfile && selectedProfile._id === partner._id 
-                                                        ? 'border-primary/45 bg-brand-card shadow-sm shadow-primary/5' 
+                                                className={`p-3.5 bg-brand-card/30 border rounded-xl flex items-center justify-between hover:bg-brand-card/75 transition-all cursor-pointer ${selectedProfile && selectedProfile._id === partner._id
+                                                        ? 'border-primary/45 bg-brand-card shadow-sm shadow-primary/5'
                                                         : 'border-brand-border'
-                                                }`}
+                                                    }`}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center font-bold text-primary text-sm shadow-inner">
@@ -830,11 +825,10 @@ export default function ManagementPage() {
                                             <div
                                                 key={admin._id}
                                                 onClick={() => setSelectedProfile({ ...admin, role: 'ADMIN' })}
-                                                className={`p-3.5 bg-brand-card/30 border rounded-xl flex items-center justify-between hover:bg-brand-card/75 transition-all cursor-pointer ${
-                                                    selectedProfile && selectedProfile._id === admin._id 
-                                                        ? 'border-primary/45 bg-brand-card shadow-sm shadow-primary/5' 
+                                                className={`p-3.5 bg-brand-card/30 border rounded-xl flex items-center justify-between hover:bg-brand-card/75 transition-all cursor-pointer ${selectedProfile && selectedProfile._id === admin._id
+                                                        ? 'border-primary/45 bg-brand-card shadow-sm shadow-primary/5'
                                                         : 'border-brand-border'
-                                                }`}
+                                                    }`}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center font-bold text-primary text-sm shadow-inner">
@@ -894,10 +888,10 @@ export default function ManagementPage() {
                         <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/15 flex items-center justify-center text-red-500 mx-auto mb-4">
                             <ShieldAlert size={22} className="animate-bounce" />
                         </div>
-                        
+
                         <h3 className="text-base font-black text-brand-text mb-2">{confirmTitle}</h3>
                         <p className="text-xs text-brand-muted leading-relaxed mb-6">{confirmMessage}</p>
-                        
+
                         <div className="flex gap-3">
                             <button
                                 onClick={() => setShowConfirmModal(false)}

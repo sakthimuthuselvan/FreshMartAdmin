@@ -63,7 +63,7 @@ export default function SettingsPage() {
         // Initialize Map
         if (!mapInstance.current) {
             mapInstance.current = L.map(mapContainerRef.current).setView([storeLatitude, storeLongitude], 13);
-            
+
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '© OpenStreetMap contributors'
             }).addTo(mapInstance.current);
@@ -75,7 +75,7 @@ export default function SettingsPage() {
         if (!markerRef.current) {
             // Setup draggable marker for store location
             markerRef.current = L.marker([storeLatitude, storeLongitude], { draggable: true }).addTo(mapInstance.current);
-            
+
             markerRef.current.on('dragend', () => {
                 const position = markerRef.current.getLatLng();
                 setStoreLatitude(Number(position.lat.toFixed(6)));
@@ -288,23 +288,21 @@ export default function SettingsPage() {
 
             {/* Store Command Center Operations Grid (Option 2) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
+
                 {/* Store Availability Dial Card */}
                 <div className="glass-card border border-brand-border rounded-2xl p-6 flex flex-col items-center justify-center relative overflow-hidden h-[300px]">
-                    <div className={`absolute w-40 h-40 rounded-full blur-[60px] opacity-15 pointer-events-none -z-10 transition-colors duration-500 ${
-                        isStoreOpen ? 'bg-emerald-500' : 'bg-red-500'
-                    }`} />
-                    
+                    <div className={`absolute w-40 h-40 rounded-full blur-[60px] opacity-15 pointer-events-none -z-10 transition-colors duration-500 ${isStoreOpen ? 'bg-emerald-500' : 'bg-red-500'
+                        }`} />
+
                     <h3 className="text-xs font-bold text-brand-muted uppercase tracking-wider mb-6 absolute top-6 left-6">Store Operational Status</h3>
-                    
+
                     <button
                         type="button"
                         onClick={handleStoreToggle}
-                        className={`w-36 h-36 rounded-full flex flex-col items-center justify-center border-4 relative transition-all duration-500 cursor-pointer ${
-                            isStoreOpen
+                        className={`w-36 h-36 rounded-full flex flex-col items-center justify-center border-4 relative transition-all duration-500 cursor-pointer ${isStoreOpen
                                 ? 'border-emerald-500 bg-emerald-500/5 shadow-[0_0_30px_rgba(16,185,129,0.25)]'
                                 : 'border-red-500 bg-red-500/5 shadow-[0_0_30px_rgba(239,68,68,0.25)]'
-                        }`}
+                            }`}
                     >
                         <div className={`absolute inset-1 rounded-full border border-dashed opacity-30 ${isStoreOpen ? 'border-emerald-400' : 'border-red-400'}`} />
                         <div className={`w-3 h-3 rounded-full mb-2 animate-pulse ${isStoreOpen ? 'bg-emerald-400 shadow-[0_0_10px_#10b981]' : 'bg-red-400'}`} />
@@ -313,24 +311,23 @@ export default function SettingsPage() {
                             {isStoreOpen ? 'OPEN' : 'CLOSED'}
                         </span>
                     </button>
-                    
+
                     <p className="text-[10px] text-brand-muted font-bold mt-4 text-center">
                         {isStoreOpen ? '🟢 Accepting customer grocery orders' : '🔴 App checkout is disabled'}
                     </p>
                 </div>
 
                 {/* Maintenance Warning Mode Card */}
-                <div className={`glass-card border rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden h-[300px] transition-all duration-500 ${
-                    isUnderMaintenance
+                <div className={`glass-card border rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden h-[300px] transition-all duration-500 ${isUnderMaintenance
                         ? 'border-yellow-500/40 bg-yellow-500/[0.02] shadow-[0_0_30px_rgba(234,179,8,0.15)]'
                         : 'border-brand-border'
-                }`}>
+                    }`}>
                     {/* Industrial warning stripes top border */}
-                    <div 
-                        className="absolute top-0 inset-x-0 h-1.5 opacity-60" 
+                    <div
+                        className="absolute top-0 inset-x-0 h-1.5 opacity-60"
                         style={{ backgroundImage: 'repeating-linear-gradient(45deg, #eab308, #eab308 10px, #18181b 10px, #18181b 20px)' }}
                     />
-                    
+
                     <div className="flex justify-between items-start mt-2">
                         <div>
                             <h3 className="text-xs font-bold text-brand-muted uppercase tracking-wider">Maintenance Mode</h3>
@@ -338,18 +335,16 @@ export default function SettingsPage() {
                                 Force customer mobile apps to show a full-screen lockdown screen during updates.
                             </p>
                         </div>
-                        
+
                         {/* Custom Switch Toggle */}
                         <button
                             type="button"
                             onClick={handleMaintenanceToggle}
-                            className={`w-14 h-8 rounded-full p-1 transition-all duration-300 cursor-pointer ${
-                                isUnderMaintenance ? 'bg-yellow-500' : 'bg-brand-border'
-                            }`}
+                            className={`w-14 h-8 rounded-full p-1 transition-all duration-300 cursor-pointer ${isUnderMaintenance ? 'bg-yellow-500' : 'bg-brand-border'
+                                }`}
                         >
-                            <div className={`w-6 h-6 rounded-full bg-zinc-950 flex items-center justify-center transform transition-transform duration-300 ${
-                                isUnderMaintenance ? 'translate-x-6' : 'translate-x-0'
-                            }`}>
+                            <div className={`w-6 h-6 rounded-full bg-zinc-950 flex items-center justify-center transform transition-transform duration-300 ${isUnderMaintenance ? 'translate-x-6' : 'translate-x-0'
+                                }`}>
                                 <ShieldAlert size={12} className={isUnderMaintenance ? 'text-yellow-500' : 'text-brand-muted'} />
                             </div>
                         </button>
@@ -387,7 +382,7 @@ export default function SettingsPage() {
 
             {/* Delivery Map & Boundaries Config */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
+
                 {/* Operations configuration panel */}
                 <div className="lg:col-span-1 glass-card border border-brand-border rounded-xl p-5 space-y-6 flex flex-col justify-between">
                     <div>
@@ -403,22 +398,20 @@ export default function SettingsPage() {
                                     <button
                                         type="button"
                                         onClick={() => setZoneType('CIRCLE')}
-                                        className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                                            zoneType === 'CIRCLE'
+                                        className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${zoneType === 'CIRCLE'
                                                 ? 'bg-primary text-zinc-950 shadow-sm'
                                                 : 'text-brand-muted hover:text-brand-text'
-                                        }`}
+                                            }`}
                                     >
                                         Radial Circle
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setZoneType('POLYGON')}
-                                        className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                                            zoneType === 'POLYGON'
+                                        className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${zoneType === 'POLYGON'
                                                 ? 'bg-primary text-zinc-950 shadow-sm'
                                                 : 'text-brand-muted hover:text-brand-text'
-                                        }`}
+                                            }`}
                                     >
                                         Custom Polygon
                                     </button>

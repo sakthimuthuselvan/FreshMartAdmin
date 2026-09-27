@@ -4,15 +4,15 @@ import { useSearchParams } from 'react-router-dom';
 import api from '../lib/api';
 import { io } from 'socket.io-client';
 import DataTable from '../components/DataTable';
-import { 
-    ClipboardList, 
-    User, 
-    MapPin, 
-    ShoppingBag, 
-    Calendar, 
-    Clock, 
-    Truck, 
-    Loader2, 
+import {
+    ClipboardList,
+    User,
+    MapPin,
+    ShoppingBag,
+    Calendar,
+    Clock,
+    Truck,
+    Loader2,
     ArrowUpRight,
     AlertCircle,
     UserCheck,
@@ -44,7 +44,7 @@ export default function OrdersPage() {
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
             if (!AudioContextClass) return;
             const ctx = new AudioContextClass();
-            
+
             // First beep (High D5)
             const osc1 = ctx.createOscillator();
             const gain1 = ctx.createGain();
@@ -193,10 +193,10 @@ export default function OrdersPage() {
     const historyOrders = orders.filter(o => ['DELIVERED', 'CANCELLED'].includes(o.orderStatus));
 
     const filteredOrders = activeTab === 'NEW' ? newOrders
-                         : activeTab === 'PREPARING' ? preparingOrders
-                         : activeTab === 'ASSIGNED' ? assignedOrders
-                         : activeTab === 'DELIVERING' ? deliveringOrders
-                         : historyOrders;
+        : activeTab === 'PREPARING' ? preparingOrders
+            : activeTab === 'ASSIGNED' ? assignedOrders
+                : activeTab === 'DELIVERING' ? deliveringOrders
+                    : historyOrders;
 
     const sortedOrders = [...filteredOrders].sort((a, b) => {
         const dateA = new Date(a.createdAt);
@@ -219,14 +219,14 @@ export default function OrdersPage() {
         const day = String(date.getDate()).padStart(2, '0');
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const year = date.getFullYear();
-        
+
         let hours = date.getHours();
         const minutes = String(date.getMinutes()).padStart(2, '0');
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12;
         hours = hours ? hours : 12;
         const strHours = String(hours).padStart(2, '0');
-        
+
         return `${day}/${month}/${year} ${strHours}:${minutes} ${ampm}`;
     };
 
@@ -247,9 +247,9 @@ export default function OrdersPage() {
             order.deliveryPartnerId?.name || "Unassigned"
         ]);
 
-        const csvContent = "data:text/csv;charset=utf-8," 
+        const csvContent = "data:text/csv;charset=utf-8,"
             + [headers.join(","), ...rows.map(e => e.map(val => `"${val.toString().replace(/"/g, '""')}"`).join(","))].join("\n");
-        
+
         const encodedUri = encodeURI(csvContent);
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
@@ -350,7 +350,7 @@ export default function OrdersPage() {
                     className="flex items-center gap-1 hover:text-brand-text transition-colors font-semibold cursor-pointer text-left focus:outline-none"
                     type="button"
                 >
-                    DATE & TIME 
+                    DATE & TIME
                     <span className="text-primary font-bold">
                         {sortOrder === 'asc' ? ' ↑' : ' ↓'}
                     </span>
@@ -405,11 +405,10 @@ export default function OrdersPage() {
                             setAssigneeId('');
                             setAssignError('');
                         }}
-                        className={`px-3 py-1.5 rounded-lg border text-[10px] font-bold transition-all cursor-pointer ${
-                            selectedOrder?._id === row.original._id 
+                        className={`px-3 py-1.5 rounded-lg border text-[10px] font-bold transition-all cursor-pointer ${selectedOrder?._id === row.original._id
                                 ? 'bg-primary text-zinc-950 border-primary'
                                 : 'border-brand-border text-brand-muted hover:text-brand-text hover:bg-brand-card'
-                        }`}
+                            }`}
                     >
                         Inspect <ArrowUpRight size={10} className="inline ml-0.5" />
                     </button>
@@ -650,8 +649,8 @@ export default function OrdersPage() {
                         </form>
                     ) : (
                         <div className="pl-4 text-[10px] text-brand-muted italic">
-                            {selectedOrder.orderStatus === 'PLACED' 
-                                ? 'Accept order preparation first before route assignment.' 
+                            {selectedOrder.orderStatus === 'PLACED'
+                                ? 'Accept order preparation first before route assignment.'
                                 : 'No delivery partner details available.'}
                         </div>
                     )}
@@ -676,21 +675,19 @@ export default function OrdersPage() {
             <div className="flex border-b border-brand-border/40 pb-px">
                 <button
                     onClick={() => { setActiveTab('NEW'); setSelectedOrder(null); }}
-                    className={`px-6 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-                        activeTab !== 'HISTORY'
+                    className={`px-6 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${activeTab !== 'HISTORY'
                             ? 'border-primary text-primary font-black'
                             : 'border-transparent text-brand-muted hover:text-brand-text'
-                    }`}
+                        }`}
                 >
                     🟢 Live Orders ({newOrders.length + preparingOrders.length + assignedOrders.length + deliveringOrders.length})
                 </button>
                 <button
                     onClick={() => { setActiveTab('HISTORY'); setSelectedOrder(null); }}
-                    className={`px-6 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-                        activeTab === 'HISTORY'
+                    className={`px-6 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${activeTab === 'HISTORY'
                             ? 'border-primary text-primary font-black'
                             : 'border-transparent text-brand-muted hover:text-brand-text'
-                    }`}
+                        }`}
                 >
                     📁 Order History ({historyOrders.length})
                 </button>
@@ -700,17 +697,16 @@ export default function OrdersPage() {
             {activeTab !== 'HISTORY' && (
                 <div className="space-y-3">
                     <span className="text-[10px] font-extrabold text-brand-muted uppercase tracking-wider block">Live Order Pipeline Flow</span>
-                    
+
                     <div className="flex flex-row overflow-x-auto whitespace-nowrap scrollbar-none gap-4 bg-brand-card/25 border border-brand-border/40 p-4 rounded-2xl md:items-center">
-                        
+
                         {/* Stage 1: New */}
-                        <div 
+                        <div
                             onClick={() => { setActiveTab('NEW'); setSelectedOrder(null); }}
-                            className={`flex-shrink-0 w-36 md:w-auto md:flex-1 p-3.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${
-                                activeTab === 'NEW'
+                            className={`flex-shrink-0 w-36 md:w-auto md:flex-1 p-3.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${activeTab === 'NEW'
                                     ? 'bg-sky-500/10 border-sky-500/40 shadow-sm shadow-sky-500/5'
                                     : 'bg-brand-bg/40 border-brand-border/60 hover:border-brand-text'
-                            }`}
+                                }`}
                         >
                             <div className="flex items-center justify-between">
                                 <span className="text-[9px] font-extrabold text-sky-400 uppercase tracking-wider">New</span>
@@ -728,13 +724,12 @@ export default function OrdersPage() {
                         <div className="flex flex-shrink-0 flex-col items-center justify-center text-brand-muted/40 font-bold select-none text-xs">➔</div>
 
                         {/* Stage 2: Preparing */}
-                        <div 
+                        <div
                             onClick={() => { setActiveTab('PREPARING'); setSelectedOrder(null); }}
-                            className={`flex-shrink-0 w-36 md:w-auto md:flex-1 p-3.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${
-                                activeTab === 'PREPARING'
+                            className={`flex-shrink-0 w-36 md:w-auto md:flex-1 p-3.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${activeTab === 'PREPARING'
                                     ? 'bg-amber-500/10 border-amber-500/40 shadow-sm shadow-amber-500/5'
                                     : 'bg-brand-bg/40 border-brand-border/60 hover:border-brand-text'
-                            }`}
+                                }`}
                         >
                             <div className="flex items-center justify-between">
                                 <span className="text-[9px] font-extrabold text-amber-400 uppercase tracking-wider">Preparing</span>
@@ -752,13 +747,12 @@ export default function OrdersPage() {
                         <div className="flex flex-shrink-0 flex-col items-center justify-center text-brand-muted/40 font-bold select-none text-xs">➔</div>
 
                         {/* Stage 3: Assigned */}
-                        <div 
+                        <div
                             onClick={() => { setActiveTab('ASSIGNED'); setSelectedOrder(null); }}
-                            className={`flex-shrink-0 w-36 md:w-auto md:flex-1 p-3.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${
-                                activeTab === 'ASSIGNED'
+                            className={`flex-shrink-0 w-36 md:w-auto md:flex-1 p-3.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${activeTab === 'ASSIGNED'
                                     ? 'bg-indigo-500/10 border-indigo-500/40 shadow-sm shadow-indigo-500/5'
                                     : 'bg-brand-bg/40 border-brand-border/60 hover:border-brand-text'
-                            }`}
+                                }`}
                         >
                             <div className="flex items-center justify-between">
                                 <span className="text-[9px] font-extrabold text-indigo-400 uppercase tracking-wider">Assigned</span>
@@ -776,13 +770,12 @@ export default function OrdersPage() {
                         <div className="flex flex-shrink-0 flex-col items-center justify-center text-brand-muted/40 font-bold select-none text-xs">➔</div>
 
                         {/* Stage 4: On Delivery */}
-                        <div 
+                        <div
                             onClick={() => { setActiveTab('DELIVERING'); setSelectedOrder(null); }}
-                            className={`flex-shrink-0 w-36 md:w-auto md:flex-1 p-3.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${
-                                activeTab === 'DELIVERING'
+                            className={`flex-shrink-0 w-36 md:w-auto md:flex-1 p-3.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${activeTab === 'DELIVERING'
                                     ? 'bg-emerald-500/10 border-emerald-500/40 shadow-sm shadow-emerald-500/5'
                                     : 'bg-brand-bg/40 border-brand-border/60 hover:border-brand-text'
-                            }`}
+                                }`}
                         >
                             <div className="flex items-center justify-between">
                                 <span className="text-[9px] font-extrabold text-emerald-400 uppercase tracking-wider">Delivering</span>
@@ -806,7 +799,7 @@ export default function OrdersPage() {
                     <div className="flex flex-wrap items-center gap-3">
                         <div className="flex flex-col gap-1">
                             <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider">Start Date</span>
-                            <div 
+                            <div
                                 className="relative cursor-pointer min-w-[145px] h-9 px-3 bg-brand-bg hover:bg-brand-card/60 border border-brand-border rounded-lg flex items-center justify-between transition-all"
                                 onClick={(e) => {
                                     const input = e.currentTarget.querySelector('input');
@@ -833,7 +826,7 @@ export default function OrdersPage() {
                         </div>
                         <div className="flex flex-col gap-1">
                             <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider">End Date</span>
-                            <div 
+                            <div
                                 className="relative cursor-pointer min-w-[145px] h-9 px-3 bg-brand-bg hover:bg-brand-card/60 border border-brand-border rounded-lg flex items-center justify-between transition-all"
                                 onClick={(e) => {
                                     const input = e.currentTarget.querySelector('input');
@@ -894,7 +887,7 @@ export default function OrdersPage() {
 
             {/* Split Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
+
                 {/* Left Side: Orders List */}
                 <div className="lg:col-span-2 glass-panel rounded-2xl p-5 space-y-4 h-fit">
                     <DataTable
@@ -914,20 +907,19 @@ export default function OrdersPage() {
                             return '';
                         }}
                         renderMobileCard={(order) => (
-                            <div 
-                                key={order._id} 
+                            <div
+                                key={order._id}
                                 onClick={() => {
                                     setSelectedOrder(order);
                                     setAssigneeId('');
                                     setAssignError('');
                                 }}
-                                className={`glass-panel p-4 rounded-xl space-y-3 relative flex flex-col justify-between cursor-pointer border hover:border-primary/20 transition-all duration-300 ${
-                                    order._id === newOrderHighlight
+                                className={`glass-panel p-4 rounded-xl space-y-3 relative flex flex-col justify-between cursor-pointer border hover:border-primary/20 transition-all duration-300 ${order._id === newOrderHighlight
                                         ? 'animate-pulse border-primary bg-primary/15 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
-                                        : selectedOrder?._id === order._id 
-                                            ? 'border-primary/40 shadow-sm shadow-primary/5 bg-primary/5' 
+                                        : selectedOrder?._id === order._id
+                                            ? 'border-primary/40 shadow-sm shadow-primary/5 bg-primary/5'
                                             : ''
-                                }`}
+                                    }`}
                             >
                                 <div className="flex items-center justify-between">
                                     <span className="font-bold text-primary text-xs">{order.orderNumber}</span>
@@ -965,7 +957,7 @@ export default function OrdersPage() {
                             >
                                 <XCircle size={18} />
                             </button>
-                            
+
                             {renderOrderDetailInspector()}
                         </div>
                     </div>

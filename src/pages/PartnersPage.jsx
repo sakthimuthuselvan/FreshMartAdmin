@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../lib/api';
 import DataTable from '../components/DataTable';
-import { 
-    Users, 
-    Phone, 
-    ShieldCheck, 
-    ShieldAlert, 
-    UserX, 
-    UserCheck, 
-    Loader2, 
+import {
+    Users,
+    Phone,
+    ShieldCheck,
+    ShieldAlert,
+    UserX,
+    UserCheck,
+    Loader2,
     AlertCircle,
     Calendar,
     Coins
@@ -207,11 +207,10 @@ export default function PartnersPage() {
                     <button
                         key={opt.value}
                         onClick={() => setStatusFilter(opt.value)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
-                            statusFilter === opt.value
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${statusFilter === opt.value
                                 ? 'bg-primary text-zinc-950 border-primary shadow-sm shadow-primary/10'
                                 : 'border-brand-border bg-brand-card/40 text-brand-muted hover:text-brand-text'
-                        }`}
+                            }`}
                     >
                         {opt.label}
                     </button>
@@ -264,7 +263,7 @@ export default function PartnersPage() {
                                     <span className="text-[10px] text-brand-muted flex items-center gap-1">
                                         <Phone size={10} className="text-primary" /> {partner.phone}
                                     </span>
-                                    
+
                                     <div className="flex gap-1 flex-wrap">
                                         {isMutating ? (
                                             <Loader2 className="animate-spin text-primary self-center" size={14} />
@@ -326,11 +325,11 @@ export default function PartnersPage() {
             {reconcilePartner && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     {/* Backdrop */}
-                    <div 
-                        className="absolute inset-0 bg-black/40 backdrop-blur-sm" 
+                    <div
+                        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
                         onClick={() => !reconcileMutation.isLoading && setReconcilePartner(null)}
                     />
-                    
+
                     {/* Modal Content */}
                     <div className="glass-panel w-full max-w-sm rounded-2xl p-6 relative z-10 space-y-4">
                         <div className="w-12 h-12 bg-amber-500/10 border border-amber-500/15 text-amber-500 rounded-full flex items-center justify-center mx-auto animate-pulse">

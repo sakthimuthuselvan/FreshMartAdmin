@@ -1,17 +1,25 @@
 import axios from 'axios';
 
-// Dynamically resolve backend host based on active window hostname (e.g. 192.168.1.11 or localhost)
-const apiHost = typeof window !== 'undefined' && window.location && window.location.hostname 
-    ? window.location.hostname 
-    : '192.168.1.11';
+// Dynamically resolve backend host based on VITE_API_URL env or active window hostname
+
+const getBaseUrl = () => {
+    if (import.meta.env.VITE_API_URL) {
+        return import.meta.env.VITE_API_URL;
+    }
+    if (typeof window !== 'undefined' && window.location && window.location.hostname) {
+        return `http://${window.location.hostname}:3000/api`;
+    }
+    return 'http://localhost:3000/api';
+};
 
 const api = axios.create({
-    baseURL: `http://${apiHost}:3000/api`,
-    timeout: 10000,
+    baseURL: getBaseUrl(),
+    timeout: 15000,
     headers: {
         'Content-Type': 'application/json'
     }
 });
+
 
 // Interceptor to add JWT token
 api.interceptors.request.use(

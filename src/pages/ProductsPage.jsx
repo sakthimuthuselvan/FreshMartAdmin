@@ -2,15 +2,15 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../lib/api';
 import DataTable from '../components/DataTable';
-import { 
-    Plus, 
-    Search, 
-    Edit3, 
-    Trash2, 
-    X, 
-    Package, 
-    Loader2, 
-    Sparkles, 
+import {
+    Plus,
+    Search,
+    Edit3,
+    Trash2,
+    X,
+    Package,
+    Loader2,
+    Sparkles,
     AlertTriangle,
     ChevronLeft,
     ChevronRight,
@@ -29,12 +29,12 @@ import {
 } from 'lucide-react';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
-import { 
-    downloadCSV, 
-    generateSampleCSV, 
-    exportCatalogToCSV, 
-    parseCSVText, 
-    validateImportRows 
+import {
+    downloadCSV,
+    generateSampleCSV,
+    exportCatalogToCSV,
+    parseCSVText,
+    validateImportRows
 } from '../utils/csvHelper';
 
 const PRESET_PRODUCTS = [
@@ -58,7 +58,7 @@ const QUILL_MODULES = {
 
 export default function ProductsPage() {
     const queryClient = useQueryClient();
-    
+
     // Filters & Pagination states
     const [search, setSearch] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('');
@@ -66,7 +66,7 @@ export default function ProductsPage() {
     const limit = 10;
 
     const [activeTab, setActiveTab] = useState('list'); // 'list' or 'quick-price'
-    
+
     // Batch Price & Stock Edit Buffer
     const [priceEdits, setPriceEdits] = useState({});
     const [isSavingBatch, setIsSavingBatch] = useState(false);
@@ -101,7 +101,7 @@ export default function ProductsPage() {
     const [uploadMode, setUploadMode] = useState('file');
     const [selectedFile, setSelectedFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState('');
-    
+
     // Clothing Spec states
     const [brand, setBrand] = useState('');
     const [gender, setGender] = useState('');
@@ -130,10 +130,10 @@ export default function ProductsPage() {
     const GROCERY_REGEX = /groc|veg|fruit|dairy|egg|bakery|bread|beverage|drink|snack|meat|fish|spice|oil|grain|rice|dal|flour|staple|food/i;
 
     const currentFormCategoryObj = categories.find(c => c._id === categoryId);
-    const isClothingCategory = currentFormCategoryObj 
+    const isClothingCategory = currentFormCategoryObj
         ? CLOTHING_REGEX.test(currentFormCategoryObj.name)
         : false;
-    const isGroceryCategory = currentFormCategoryObj 
+    const isGroceryCategory = currentFormCategoryObj
         ? GROCERY_REGEX.test(currentFormCategoryObj.name)
         : false;
 
@@ -192,10 +192,10 @@ export default function ProductsPage() {
     // Batch Edit Handlers
     const handlePriceChange = (productId, type, newValue, originalProduct) => {
         const val = Math.max(0, Number(newValue));
-        
+
         setPriceEdits(prev => {
-            const current = prev[productId] || { 
-                sellingPrice: originalProduct.sellingPrice, 
+            const current = prev[productId] || {
+                sellingPrice: originalProduct.sellingPrice,
                 mrp: originalProduct.mrp,
                 stock: originalProduct.stock
             };
@@ -220,10 +220,10 @@ export default function ProductsPage() {
 
     const adjustPrice = (productId, type, increment, originalProduct) => {
         const currentEdits = priceEdits[productId];
-        const currentVal = currentEdits 
-            ? currentEdits[type] 
+        const currentVal = currentEdits
+            ? currentEdits[type]
             : originalProduct[type];
-        
+
         const newVal = Math.max(0, currentVal + increment);
         handlePriceChange(productId, type, newVal, originalProduct);
     };
@@ -314,8 +314,8 @@ export default function ProductsPage() {
             const res = await api.get('/products', { params });
             const exportProducts = res.data.products || [];
             const csvContent = exportCatalogToCSV(exportProducts);
-            
-            const catSuffix = selectedCategoryName 
+
+            const catSuffix = selectedCategoryName
                 ? selectedCategoryName.toLowerCase().replace(/[^a-z0-9]/g, '_')
                 : 'all_products';
             const dateStr = new Date().toISOString().split('T')[0];
@@ -336,9 +336,9 @@ export default function ProductsPage() {
             cell: ({ row }) => {
                 const img = row.original.image;
                 return img ? (
-                    <img 
-                        src={img} 
-                        alt={row.original.name} 
+                    <img
+                        src={img}
+                        alt={row.original.name}
                         loading="lazy"
                         decoding="async"
                         className="w-10 h-10 rounded-lg border border-brand-border object-cover bg-brand-bg"
@@ -441,11 +441,10 @@ export default function ProductsPage() {
                     <button
                         type="button"
                         onClick={() => handleToggleProductStatus(product)}
-                        className={`px-2.5 py-1 rounded-full border text-[10px] font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
-                            active
+                        className={`px-2.5 py-1 rounded-full border text-[10px] font-bold cursor-pointer transition-all flex items-center gap-1.5 ${active
                                 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
                                 : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20 hover:bg-red-500/20'
-                        }`}
+                            }`}
                         title={active ? 'Click to deactivate product' : 'Click to activate product'}
                     >
                         <span className={`w-2 h-2 rounded-full ${active ? 'bg-emerald-500' : 'bg-red-500'}`} />
@@ -591,7 +590,7 @@ export default function ProductsPage() {
             try {
                 const formData = new FormData();
                 formData.append('image', selectedFile);
-                
+
                 const res = await api.post('/admin/products/upload', formData, {
                     headers: { 'Content-Type': 'multipart/form-data' }
                 });
@@ -732,11 +731,10 @@ export default function ProductsPage() {
             <div className="flex border-b border-brand-border/60">
                 <button
                     onClick={() => setActiveTab('list')}
-                    className={`pb-3 px-6 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-                        activeTab === 'list'
+                    className={`pb-3 px-6 text-xs font-bold border-b-2 transition-all cursor-pointer ${activeTab === 'list'
                             ? 'border-primary text-primary font-black'
                             : 'border-transparent text-brand-muted hover:text-brand-text'
-                    }`}
+                        }`}
                 >
                     All Products Catalog
                 </button>
@@ -745,11 +743,10 @@ export default function ProductsPage() {
                         setActiveTab('quick-price');
                         setPage(1);
                     }}
-                    className={`pb-3 px-6 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
-                        activeTab === 'quick-price'
+                    className={`pb-3 px-6 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'quick-price'
                             ? 'border-primary text-primary font-black'
                             : 'border-transparent text-brand-muted hover:text-brand-text'
-                    }`}
+                        }`}
                 >
                     <span>⚡ Batch Price & Stock Editor</span>
                     {editedCount > 0 && (
@@ -842,9 +839,9 @@ export default function ProductsPage() {
                                 <div key={product._id} className="glass-panel p-4 rounded-xl space-y-3 relative flex flex-col justify-between">
                                     <div className="flex gap-3">
                                         {product.image ? (
-                                            <img 
-                                                src={product.image} 
-                                                alt={product.name} 
+                                            <img
+                                                src={product.image}
+                                                alt={product.name}
                                                 loading="lazy"
                                                 decoding="async"
                                                 className="w-14 h-14 rounded-lg border border-brand-border object-cover bg-brand-bg flex-shrink-0"
@@ -854,7 +851,7 @@ export default function ProductsPage() {
                                                 <Package size={20} />
                                             </div>
                                         )}
-                                        
+
                                         <div className="space-y-1">
                                             <h4 className="font-bold text-brand-text text-sm leading-tight flex items-center gap-1.5">
                                                 {product.name}
@@ -944,8 +941,8 @@ export default function ProductsPage() {
                                         </tr>
                                     ) : (
                                         products.map((product) => {
-                                            const editState = priceEdits[product._id] || { 
-                                                sellingPrice: product.sellingPrice, 
+                                            const editState = priceEdits[product._id] || {
+                                                sellingPrice: product.sellingPrice,
                                                 mrp: product.mrp,
                                                 stock: product.stock
                                             };
@@ -1038,17 +1035,15 @@ export default function ProductsPage() {
                         <div className="flex border-b border-brand-border/40">
                             <button
                                 onClick={() => setCsvTab('import')}
-                                className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-                                    csvTab === 'import' ? 'border-primary text-primary font-bold' : 'border-transparent text-brand-muted'
-                                }`}
+                                className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-all cursor-pointer ${csvTab === 'import' ? 'border-primary text-primary font-bold' : 'border-transparent text-brand-muted'
+                                    }`}
                             >
                                 Import Products from CSV
                             </button>
                             <button
                                 onClick={() => setCsvTab('export')}
-                                className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-                                    csvTab === 'export' ? 'border-primary text-primary font-bold' : 'border-transparent text-brand-muted'
-                                }`}
+                                className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-all cursor-pointer ${csvTab === 'export' ? 'border-primary text-primary font-bold' : 'border-transparent text-brand-muted'
+                                    }`}
                             >
                                 Export Catalog (.csv)
                             </button>
@@ -1131,9 +1126,8 @@ export default function ProductsPage() {
                                 )}
 
                                 {csvImportFeedback && (
-                                    <div className={`p-3.5 rounded-xl border text-xs space-y-1 ${
-                                        csvImportFeedback.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border-red-500/20 text-red-400'
-                                    }`}>
+                                    <div className={`p-3.5 rounded-xl border text-xs space-y-1 ${csvImportFeedback.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border-red-500/20 text-red-400'
+                                        }`}>
                                         <div className="font-bold">{csvImportFeedback.message}</div>
                                         {csvImportFeedback.errors?.length > 0 && (
                                             <div className="text-[10px] text-red-300 list-disc pl-4 space-y-0.5">
@@ -1162,7 +1156,7 @@ export default function ProductsPage() {
                                         <Download size={14} className="text-primary" /> Export Product Catalog (.csv)
                                     </h4>
                                     <p className="text-[11px] text-brand-muted">
-                                        {selectedCategoryName 
+                                        {selectedCategoryName
                                             ? `Exports products belonging strictly to category '${selectedCategoryName}'.`
                                             : 'No category filter applied. Exports ALL products across the entire store.'}
                                     </p>
@@ -1269,28 +1263,27 @@ export default function ProductsPage() {
 
                                     {/* Dynamic Category Feature Banner */}
                                     {currentFormCategoryObj && (
-                                        <div className={`p-3 rounded-xl text-xs font-semibold flex items-center justify-between border ${
-                                            isClothingCategory 
+                                        <div className={`p-3 rounded-xl text-xs font-semibold flex items-center justify-between border ${isClothingCategory
                                                 ? 'bg-primary/10 border-primary/30 text-primary'
-                                                : isGroceryCategory 
+                                                : isGroceryCategory
                                                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                                                     : 'bg-brand-bg/60 border-brand-border text-brand-muted'
-                                        }`}>
+                                            }`}>
                                             <div className="flex items-center gap-2">
                                                 {isClothingCategory && <Shirt size={16} className="text-primary flex-shrink-0" />}
                                                 {isGroceryCategory && <Package size={16} className="text-emerald-400 flex-shrink-0" />}
                                                 {!isClothingCategory && !isGroceryCategory && <Tag size={16} className="text-brand-muted flex-shrink-0" />}
-                                                
+
                                                 <div>
                                                     <span className="font-bold">
-                                                        {isClothingCategory 
+                                                        {isClothingCategory
                                                             ? `👕 Category: '${currentFormCategoryObj.name}' (Clothing & Apparel)`
                                                             : isGroceryCategory
                                                                 ? `🥦 Category: '${currentFormCategoryObj.name}' (Grocery & Fresh Store)`
                                                                 : `🏷️ Category: '${currentFormCategoryObj.name}'`}
                                                     </span>
                                                     <p className="text-[10px] opacity-80 font-normal mt-0.5">
-                                                        {isClothingCategory 
+                                                        {isClothingCategory
                                                             ? 'Sizes (S, M, L, XL...), Colors (Black, White...), Brand & Gender specs auto-enabled below!'
                                                             : isGroceryCategory
                                                                 ? 'Standard grocery pricing & weight units active. Clothing options hidden for a clean form.'
@@ -1415,11 +1408,10 @@ export default function ProductsPage() {
                                                                 key={sz}
                                                                 type="button"
                                                                 onClick={() => toggleSize(sz)}
-                                                                className={`px-2.5 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer border ${
-                                                                    isSelected 
-                                                                        ? 'bg-primary text-zinc-950 border-primary font-extrabold shadow-sm' 
+                                                                className={`px-2.5 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer border ${isSelected
+                                                                        ? 'bg-primary text-zinc-950 border-primary font-extrabold shadow-sm'
                                                                         : 'bg-brand-bg/60 border-brand-border text-brand-muted hover:text-brand-text'
-                                                                }`}
+                                                                    }`}
                                                             >
                                                                 {sz}
                                                             </button>
@@ -1442,11 +1434,10 @@ export default function ProductsPage() {
                                                                 key={clr}
                                                                 type="button"
                                                                 onClick={() => toggleColor(clr)}
-                                                                className={`px-2.5 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer border ${
-                                                                    isSelected 
-                                                                        ? 'bg-emerald-500 text-zinc-950 border-emerald-500 font-extrabold shadow-sm' 
+                                                                className={`px-2.5 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer border ${isSelected
+                                                                        ? 'bg-emerald-500 text-zinc-950 border-emerald-500 font-extrabold shadow-sm'
                                                                         : 'bg-brand-bg/60 border-brand-border text-brand-muted hover:text-brand-text'
-                                                                }`}
+                                                                    }`}
                                                             >
                                                                 {clr}
                                                             </button>
@@ -1485,18 +1476,16 @@ export default function ProductsPage() {
                                                 <button
                                                     type="button"
                                                     onClick={() => setUploadMode('file')}
-                                                    className={`px-2.5 py-1 text-[9px] font-bold rounded-md cursor-pointer ${
-                                                        uploadMode === 'file' ? 'bg-primary text-zinc-950 font-black' : 'text-brand-muted'
-                                                    }`}
+                                                    className={`px-2.5 py-1 text-[9px] font-bold rounded-md cursor-pointer ${uploadMode === 'file' ? 'bg-primary text-zinc-950 font-black' : 'text-brand-muted'
+                                                        }`}
                                                 >
                                                     Upload File
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setUploadMode('url')}
-                                                    className={`px-2.5 py-1 text-[9px] font-bold rounded-md cursor-pointer ${
-                                                        uploadMode === 'url' ? 'bg-primary text-zinc-950 font-black' : 'text-brand-muted'
-                                                    }`}
+                                                    className={`px-2.5 py-1 text-[9px] font-bold rounded-md cursor-pointer ${uploadMode === 'url' ? 'bg-primary text-zinc-950 font-black' : 'text-brand-muted'
+                                                        }`}
                                                 >
                                                     Paste URL
                                                 </button>

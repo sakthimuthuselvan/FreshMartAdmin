@@ -35,6 +35,12 @@ export default function LoginPage() {
         const userString = localStorage.getItem('user');
         if (token && userString) {
             try {
+                if (window.ReactNativeWebView) {
+                    window.ReactNativeWebView.postMessage(JSON.stringify({
+                        type: 'ADMIN_TOKEN_UPDATE',
+                        authToken: token
+                    }));
+                }
                 const user = JSON.parse(userString);
                 if (user.role === 'DELIVERY_PARTNER') {
                     navigate('/partner/dashboard', { replace: true });
@@ -46,6 +52,7 @@ export default function LoginPage() {
             }
         }
     }, [navigate]);
+
 
     // Classification checks
     const isEmail = (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
@@ -113,8 +120,16 @@ export default function LoginPage() {
                 role: res.data.admin.role
             }));
 
+            if (window.ReactNativeWebView) {
+                window.ReactNativeWebView.postMessage(JSON.stringify({
+                    type: 'ADMIN_TOKEN_UPDATE',
+                    authToken: res.data.token
+                }));
+            }
+
             // Navigate to admin panel
             navigate('/admin/dashboard');
+
         } catch (err) {
             setError(err.response?.data?.error || 'Invalid credentials. Please try again.');
         } finally {
@@ -312,8 +327,8 @@ export default function LoginPage() {
                                 </div>
                             </div>
                             <p className="text-[10px] text-brand-muted/70">
-                                {confirmationResult 
-                                    ? 'Enter the real verification code sent to your mobile phone.' 
+                                {confirmationResult
+                                    ? 'Enter the real verification code sent to your mobile phone.'
                                     : 'Enter the mock code 123456 to verify.'}
                             </p>
                         </div>

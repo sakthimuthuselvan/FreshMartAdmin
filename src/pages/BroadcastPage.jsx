@@ -8,11 +8,11 @@ export default function BroadcastPage() {
     const [title, setTitle] = useState('');
     const [body, setBody] = useState('');
     const [targetRole, setTargetRole] = useState('ALL'); // 'ALL' | 'CUSTOMER' | 'DELIVERY_PARTNER'
-    
+
     // Smart layout states
     const [isFullImage, setIsFullImage] = useState(false);
     const [targetCategory, setTargetCategory] = useState('');
-    
+
     // Image attachment states
     const [imageSourceMode, setImageSourceMode] = useState('URL'); // 'URL' | 'UPLOAD'
     const [imageUrl, setImageUrl] = useState('');
@@ -35,7 +35,7 @@ export default function BroadcastPage() {
         e.preventDefault();
         setError('');
         setSuccessMsg('');
-        
+
         // Title and Body are only optional if we are sending a full-bleed banner card
         if (!isFullImage && (!title.trim() || !body.trim())) {
             setError('Please enter both Title and Message content.');
@@ -50,13 +50,13 @@ export default function BroadcastPage() {
             if (imageSourceMode === 'UPLOAD' && imageFile) {
                 const uploadFormData = new FormData();
                 uploadFormData.append('image', imageFile);
-                
+
                 const uploadRes = await api.post('/admin/products/upload', uploadFormData, {
                     headers: {
                         'Content-Type': 'multipart/form-data'
                     }
                 });
-                
+
                 if (uploadRes.data?.url) {
                     finalImageUrl = uploadRes.data.url;
                 } else {
@@ -79,7 +79,7 @@ export default function BroadcastPage() {
             const res = await api.post('/admin/send-broadcast', payload);
 
             setSuccessMsg(res.data.message || 'Campaign broadcast successfully triggered.');
-            
+
             // Clear inputs
             setTitle('');
             setBody('');
@@ -117,7 +117,7 @@ export default function BroadcastPage() {
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-                
+
                 {/* Broadcast inputs */}
                 <form onSubmit={handleSendBroadcast} className="md:col-span-3 glass-card border border-brand-border rounded-xl p-5 space-y-5">
                     <h2 className="text-base font-bold flex items-center gap-2 mb-2 border-b border-brand-border pb-3">
@@ -137,11 +137,10 @@ export default function BroadcastPage() {
                                     key={role.id}
                                     type="button"
                                     onClick={() => setTargetRole(role.id)}
-                                    className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                                        targetRole === role.id
+                                    className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${targetRole === role.id
                                             ? 'bg-primary text-zinc-950 shadow-sm'
                                             : 'text-brand-muted hover:text-brand-text'
-                                    }`}
+                                        }`}
                                 >
                                     {role.label}
                                 </button>
@@ -183,27 +182,25 @@ export default function BroadcastPage() {
                     {/* Rich Image Attachment Option */}
                     <div className="border-t border-brand-border pt-4">
                         <label className="block text-xs font-semibold text-brand-muted uppercase tracking-wider mb-2">Campaign Image (Optional)</label>
-                        
+
                         <div className="grid grid-cols-2 gap-2 bg-brand-bg/50 p-1 rounded-lg border border-brand-border mb-3 max-w-xs">
                             <button
                                 type="button"
                                 onClick={() => setImageSourceMode('URL')}
-                                className={`py-1 flex items-center justify-center gap-1.5 text-xs font-semibold rounded transition-all cursor-pointer ${
-                                    imageSourceMode === 'URL'
+                                className={`py-1 flex items-center justify-center gap-1.5 text-xs font-semibold rounded transition-all cursor-pointer ${imageSourceMode === 'URL'
                                         ? 'bg-brand-card border border-brand-border text-brand-text shadow-sm'
                                         : 'text-brand-muted hover:text-brand-text'
-                                }`}
+                                    }`}
                             >
                                 <LinkIcon size={12} /> Image URL
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setImageSourceMode('UPLOAD')}
-                                className={`py-1 flex items-center justify-center gap-1.5 text-xs font-semibold rounded transition-all cursor-pointer ${
-                                    imageSourceMode === 'UPLOAD'
+                                className={`py-1 flex items-center justify-center gap-1.5 text-xs font-semibold rounded transition-all cursor-pointer ${imageSourceMode === 'UPLOAD'
                                         ? 'bg-brand-card border border-brand-border text-brand-text shadow-sm'
                                         : 'text-brand-muted hover:text-brand-text'
-                                }`}
+                                    }`}
                             >
                                 <ImageIcon size={12} /> Upload File
                             </button>
@@ -296,7 +293,7 @@ export default function BroadcastPage() {
                 {/* Device Notification Live Preview mockup */}
                 <div className="md:col-span-2 flex flex-col justify-center items-center">
                     <div className="w-full max-w-[280px] aspect-[9/18] bg-zinc-950 rounded-[36px] p-3 border-4 border-zinc-800 shadow-2xl relative flex flex-col items-center overflow-hidden">
-                        
+
                         {/* Speaker & camera notch */}
                         <div className="w-24 h-4 bg-zinc-800 rounded-b-2xl absolute top-0 z-30" />
 
@@ -321,7 +318,7 @@ export default function BroadcastPage() {
                         {/* Notification Push Bubble Card */}
                         <div className="w-full px-2 mt-12 z-10">
                             <div className="w-full bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-3 shadow-lg backdrop-blur-md transition-all duration-300">
-                                
+
                                 {/* Header */}
                                 <div className="flex justify-between items-center mb-1.5">
                                     <div className="flex items-center gap-1.5">
@@ -341,7 +338,7 @@ export default function BroadcastPage() {
                                     <p className="text-[8px] text-zinc-400 font-medium leading-relaxed break-words">
                                         {body.trim() || 'Your campaign or announcement description will appear here inside the app notification.'}
                                     </p>
-                                    
+
                                     {/* Real-time Rich Image Preview overlay */}
                                     {activePreviewImage && (
                                         <div className="w-full h-24 rounded-lg overflow-hidden border border-zinc-800 mt-2">

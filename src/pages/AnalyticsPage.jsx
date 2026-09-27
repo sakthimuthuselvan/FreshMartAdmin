@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../lib/api';
-import { 
-    TrendingUp, 
-    ShoppingCart, 
-    Coins, 
-    Package, 
-    Calendar, 
-    ArrowUpRight, 
-    Loader2, 
+import {
+    TrendingUp,
+    ShoppingCart,
+    Coins,
+    Package,
+    Calendar,
+    ArrowUpRight,
+    Loader2,
     AlertTriangle,
     Award,
     RefreshCw
@@ -25,7 +25,7 @@ import {
 
 export default function AnalyticsPage() {
     const [rangeMode, setRangeMode] = useState('week'); // 'today' | 'yesterday' | 'week' | 'custom'
-    
+
     // Default to last 7 days initially
     const getPastDateStr = (daysAgo) => {
         const d = new Date();
@@ -48,7 +48,7 @@ export default function AnalyticsPage() {
     const applyPreset = (preset) => {
         setRangeMode(preset);
         const todayStr = getPastDateStr(0);
-        
+
         if (preset === 'today') {
             setStartDate(todayStr);
             setEndDate(todayStr);
@@ -87,7 +87,7 @@ export default function AnalyticsPage() {
 
     return (
         <div className="p-6 space-y-6">
-            
+
             {/* Header section */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
@@ -96,7 +96,7 @@ export default function AnalyticsPage() {
                     </h2>
                     <p className="text-xs text-brand-muted mt-1">Super Admin dashboard for sales trends, best sellers, and stock health</p>
                 </div>
-                
+
                 <button
                     onClick={() => refetch()}
                     disabled={isFetching}
@@ -110,46 +110,42 @@ export default function AnalyticsPage() {
             {/* Filter controls panel */}
             <div className="glass-panel rounded-2xl p-5 space-y-4">
                 <div className="flex flex-col lg:flex-row gap-4 lg:items-center justify-between">
-                    
+
                     {/* Preset selection buttons */}
                     <div className="flex flex-wrap gap-2">
                         <button
                             onClick={() => applyPreset('today')}
-                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
-                                rangeMode === 'today'
+                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border ${rangeMode === 'today'
                                     ? 'bg-primary border-primary text-zinc-950 shadow-sm shadow-primary/25'
                                     : 'bg-brand-bg text-brand-muted border-brand-border hover:text-brand-text'
-                            }`}
+                                }`}
                         >
                             Today
                         </button>
                         <button
                             onClick={() => applyPreset('yesterday')}
-                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
-                                rangeMode === 'yesterday'
+                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border ${rangeMode === 'yesterday'
                                     ? 'bg-primary border-primary text-zinc-950 shadow-sm shadow-primary/25'
                                     : 'bg-brand-bg text-brand-muted border-brand-border hover:text-brand-text'
-                            }`}
+                                }`}
                         >
                             Yesterday
                         </button>
                         <button
                             onClick={() => applyPreset('week')}
-                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
-                                rangeMode === 'week'
+                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border ${rangeMode === 'week'
                                     ? 'bg-primary border-primary text-zinc-950 shadow-sm shadow-primary/25'
                                     : 'bg-brand-bg text-brand-muted border-brand-border hover:text-brand-text'
-                            }`}
+                                }`}
                         >
                             Last 7 Days
                         </button>
                         <button
                             onClick={() => setRangeMode('custom')}
-                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
-                                rangeMode === 'custom'
+                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border ${rangeMode === 'custom'
                                     ? 'bg-primary border-primary text-zinc-950 shadow-sm shadow-primary/25'
                                     : 'bg-brand-bg text-brand-muted border-brand-border hover:text-brand-text'
-                            }`}
+                                }`}
                         >
                             Custom Range
                         </button>
@@ -191,7 +187,7 @@ export default function AnalyticsPage() {
 
             {/* Performance Stats Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                
+
                 {/* Gross Sales */}
                 <div className="glass-panel p-5 rounded-2xl relative overflow-hidden flex flex-col justify-between border-l-4 border-l-primary">
                     <div className="flex items-center justify-between">
@@ -260,7 +256,7 @@ export default function AnalyticsPage() {
                         {rangeMode === 'today' || rangeMode === 'yesterday' ? 'Hourly View' : 'Daily View'}
                     </span>
                 </div>
-                
+
                 <div className="h-64 w-full">
                     {isLoading ? (
                         <div className="h-full flex items-center justify-center">
@@ -275,67 +271,67 @@ export default function AnalyticsPage() {
                             <AreaChart data={salesTrend}>
                                 <defs>
                                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.2}/>
-                                        <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
+                                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                                     </linearGradient>
                                     <linearGradient id="colorOrders" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.2}/>
-                                        <stop offset="95%" stopColor="#38bdf8" stopOpacity={0}/>
+                                        <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.2} />
+                                        <stop offset="95%" stopColor="#38bdf8" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                                <XAxis 
-                                    dataKey="label" 
-                                    stroke="#71717a" 
-                                    fontSize={10} 
-                                    tickLine={false} 
+                                <XAxis
+                                    dataKey="label"
+                                    stroke="#71717a"
+                                    fontSize={10}
+                                    tickLine={false}
                                     axisLine={false}
                                 />
-                                <YAxis 
+                                <YAxis
                                     yAxisId="left"
-                                    stroke="#71717a" 
-                                    fontSize={10} 
-                                    tickLine={false} 
+                                    stroke="#71717a"
+                                    fontSize={10}
+                                    tickLine={false}
                                     axisLine={false}
                                     tickFormatter={(val) => `₹${val}`}
                                 />
-                                <YAxis 
+                                <YAxis
                                     yAxisId="right"
                                     orientation="right"
-                                    stroke="#71717a" 
-                                    fontSize={10} 
-                                    tickLine={false} 
+                                    stroke="#71717a"
+                                    fontSize={10}
+                                    tickLine={false}
                                     axisLine={false}
                                     tickFormatter={(val) => `${val} ord`}
                                 />
-                                <Tooltip 
-                                    contentStyle={{ 
-                                        backgroundColor: '#09090b', 
+                                <Tooltip
+                                    contentStyle={{
+                                        backgroundColor: '#09090b',
                                         borderColor: '#27272a',
                                         borderRadius: '8px',
                                         fontSize: '11px',
                                         color: '#f4f4f5'
                                     }}
                                 />
-                                <Area 
+                                <Area
                                     yAxisId="left"
-                                    type="monotone" 
-                                    dataKey="revenue" 
+                                    type="monotone"
+                                    dataKey="revenue"
                                     name="Revenue (₹)"
-                                    stroke="#10b981" 
+                                    stroke="#10b981"
                                     strokeWidth={2.5}
-                                    fillOpacity={1} 
-                                    fill="url(#colorRevenue)" 
+                                    fillOpacity={1}
+                                    fill="url(#colorRevenue)"
                                 />
-                                <Area 
+                                <Area
                                     yAxisId="right"
-                                    type="monotone" 
-                                    dataKey="ordersCount" 
+                                    type="monotone"
+                                    dataKey="ordersCount"
                                     name="Orders Count"
-                                    stroke="#38bdf8" 
+                                    stroke="#38bdf8"
                                     strokeWidth={2}
-                                    fillOpacity={1} 
-                                    fill="url(#colorOrders)" 
+                                    fillOpacity={1}
+                                    fill="url(#colorOrders)"
                                 />
                             </AreaChart>
                         </ResponsiveContainer>
@@ -345,7 +341,7 @@ export default function AnalyticsPage() {
 
             {/* Grid Panels: Best Sellers & Low Stock Alerts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                
+
                 {/* Top 5 Best Sellers */}
                 <div className="glass-panel rounded-2xl p-5 space-y-4">
                     <div className="flex items-center justify-between border-b border-brand-border/40 pb-3">
@@ -376,7 +372,7 @@ export default function AnalyticsPage() {
                                     {bestSellers.map((item, idx) => (
                                         <tr key={item._id} className="border-b border-brand-border/30 hover:bg-brand-card/25 transition-colors">
                                             <td className="py-2.5 px-3 flex items-center gap-2">
-                                                <span className="font-extrabold text-brand-muted w-4">#{idx+1}</span>
+                                                <span className="font-extrabold text-brand-muted w-4">#{idx + 1}</span>
                                                 {item.image ? (
                                                     <img src={item.image} className="w-8 h-8 rounded-md object-cover border border-brand-border bg-brand-bg flex-shrink-0" />
                                                 ) : (

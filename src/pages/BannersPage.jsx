@@ -1,23 +1,23 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../lib/api';
-import { 
-    Image as ImageIcon, 
-    Palette, 
-    FolderKanban, 
-    ShoppingBag, 
-    Plus, 
-    Trash2, 
-    Edit, 
-    Check, 
-    X, 
-    Loader2, 
-    Sparkles, 
-    Smartphone, 
-    Layers, 
-    Tag, 
-    ExternalLink, 
-    Eye, 
+import {
+    Image as ImageIcon,
+    Palette,
+    FolderKanban,
+    ShoppingBag,
+    Plus,
+    Trash2,
+    Edit,
+    Check,
+    X,
+    Loader2,
+    Sparkles,
+    Smartphone,
+    Layers,
+    Tag,
+    ExternalLink,
+    Eye,
     Power,
     UploadCloud
 } from 'lucide-react';
@@ -289,7 +289,7 @@ export default function BannersPage() {
 
     return (
         <div className="p-6 space-y-6">
-            
+
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
@@ -323,14 +323,13 @@ export default function BannersPage() {
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {banners.map((banner) => (
-                        <div 
-                            key={banner._id} 
-                            className={`glass-panel rounded-2xl overflow-hidden border transition-all space-y-3 flex flex-col justify-between ${
-                                banner.isActive ? 'border-brand-border/60 hover:border-primary/40' : 'border-red-500/20 opacity-70'
-                            }`}
+                        <div
+                            key={banner._id}
+                            className={`glass-panel rounded-2xl overflow-hidden border transition-all space-y-3 flex flex-col justify-between ${banner.isActive ? 'border-brand-border/60 hover:border-primary/40' : 'border-red-500/20 opacity-70'
+                                }`}
                         >
                             {/* Banner Visual Preview Box */}
-                            <div 
+                            <div
                                 className="h-36 p-4 relative flex flex-col justify-between overflow-hidden shadow-inner"
                                 style={
                                     banner.designType === 'IMAGE' && banner.imageUrl
@@ -387,11 +386,10 @@ export default function BannersPage() {
                                     {/* Active Status Switch */}
                                     <button
                                         onClick={() => toggleStatusMutation.mutate(banner._id)}
-                                        className={`h-7 px-2.5 rounded-lg border text-[10px] font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
-                                            banner.isActive
+                                        className={`h-7 px-2.5 rounded-lg border text-[10px] font-bold flex items-center gap-1.5 cursor-pointer transition-all ${banner.isActive
                                                 ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20 hover:bg-emerald-500/20'
                                                 : 'bg-red-500/10 text-red-500 border-red-500/20 hover:bg-red-500/20'
-                                        }`}
+                                            }`}
                                     >
                                         <Power size={11} />
                                         {banner.isActive ? 'Active' : 'Disabled'}
@@ -429,9 +427,9 @@ export default function BannersPage() {
             {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
                     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={closeModal} />
-                    
+
                     <div className="glass-panel w-full max-w-4xl rounded-2xl p-6 relative z-10 space-y-6 max-h-[90vh] overflow-y-auto">
-                        
+
                         {/* Header */}
                         <div className="flex items-center justify-between border-b border-brand-border pb-4">
                             <div className="flex items-center gap-2">
@@ -453,10 +451,10 @@ export default function BannersPage() {
 
                         {/* Split Form & Live Mockup */}
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                            
+
                             {/* Left Side: Form Controls (7 cols) */}
                             <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-4 text-xs">
-                                
+
                                 {/* Design Type Selector */}
                                 <div className="space-y-1">
                                     <label className="font-semibold text-brand-muted uppercase text-[9px] tracking-wider">Banner Mode</label>
@@ -464,22 +462,20 @@ export default function BannersPage() {
                                         <button
                                             type="button"
                                             onClick={() => setFormData(p => ({ ...p, designType: 'CUSTOM_DESIGN' }))}
-                                            className={`h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                                                formData.designType === 'CUSTOM_DESIGN'
+                                            className={`h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${formData.designType === 'CUSTOM_DESIGN'
                                                     ? 'bg-primary text-zinc-950 border-primary shadow-sm shadow-primary/20'
                                                     : 'border-brand-border bg-brand-bg/40 text-brand-muted hover:text-brand-text'
-                                            }`}
+                                                }`}
                                         >
                                             <Palette size={14} /> Gradient / Text Card
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setFormData(p => ({ ...p, designType: 'IMAGE' }))}
-                                            className={`h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                                                formData.designType === 'IMAGE'
+                                            className={`h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${formData.designType === 'IMAGE'
                                                     ? 'bg-primary text-zinc-950 border-primary shadow-sm shadow-primary/20'
                                                     : 'border-brand-border bg-brand-bg/40 text-brand-muted hover:text-brand-text'
-                                            }`}
+                                                }`}
                                         >
                                             <ImageIcon size={14} /> Custom Image Graphic
                                         </button>
@@ -523,7 +519,7 @@ export default function BannersPage() {
                                     </div>
                                 </div>
 
-                                 {/* Conditional Mode Inputs */}
+                                {/* Conditional Mode Inputs */}
                                 {formData.designType === 'IMAGE' ? (
                                     <div className="space-y-3 pt-1 border-t border-brand-border/40">
                                         <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 text-brand-text text-[10px] font-bold flex items-center gap-2">
@@ -540,22 +536,20 @@ export default function BannersPage() {
                                                 <button
                                                     type="button"
                                                     onClick={() => setUploadMode('file')}
-                                                    className={`px-2.5 py-0.5 rounded-md text-[9px] font-bold cursor-pointer transition-all ${
-                                                        uploadMode === 'file'
+                                                    className={`px-2.5 py-0.5 rounded-md text-[9px] font-bold cursor-pointer transition-all ${uploadMode === 'file'
                                                             ? 'bg-primary text-zinc-950 font-black'
                                                             : 'bg-brand-bg text-brand-muted hover:text-brand-text border border-brand-border'
-                                                    }`}
+                                                        }`}
                                                 >
                                                     Upload File
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setUploadMode('url')}
-                                                    className={`px-2.5 py-0.5 rounded-md text-[9px] font-bold cursor-pointer transition-all ${
-                                                        uploadMode === 'url'
+                                                    className={`px-2.5 py-0.5 rounded-md text-[9px] font-bold cursor-pointer transition-all ${uploadMode === 'url'
                                                             ? 'bg-primary text-zinc-950 font-black'
                                                             : 'bg-brand-bg text-brand-muted hover:text-brand-text border border-brand-border'
-                                                    }`}
+                                                        }`}
                                                 >
                                                     Image URL
                                                 </button>
@@ -564,7 +558,7 @@ export default function BannersPage() {
 
                                         {uploadMode === 'file' ? (
                                             <div className="space-y-2">
-                                                <div 
+                                                <div
                                                     className="border-2 border-dashed border-brand-border hover:border-primary/50 rounded-xl p-4 text-center cursor-pointer transition-all bg-brand-bg/40 relative"
                                                     onClick={() => document.getElementById('banner-file-input')?.click()}
                                                 >
@@ -658,38 +652,35 @@ export default function BannersPage() {
                                 {/* Target Link Mapping */}
                                 <div className="space-y-2 pt-2 border-t border-brand-border/40">
                                     <label className="font-semibold text-brand-muted uppercase text-[9px] tracking-wider block">Click Target (Where does tapping take the user?)</label>
-                                    
+
                                     <div className="grid grid-cols-3 gap-2">
                                         <button
                                             type="button"
                                             onClick={() => setFormData(p => ({ ...p, targetType: 'NONE' }))}
-                                            className={`h-8 px-2 rounded-lg border text-[10px] font-bold cursor-pointer transition-all ${
-                                                formData.targetType === 'NONE'
+                                            className={`h-8 px-2 rounded-lg border text-[10px] font-bold cursor-pointer transition-all ${formData.targetType === 'NONE'
                                                     ? 'bg-primary text-zinc-950 border-primary'
                                                     : 'border-brand-border text-brand-muted hover:text-brand-text'
-                                            }`}
+                                                }`}
                                         >
                                             None (Info Only)
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setFormData(p => ({ ...p, targetType: 'CATEGORY' }))}
-                                            className={`h-8 px-2 rounded-lg border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-all ${
-                                                formData.targetType === 'CATEGORY'
+                                            className={`h-8 px-2 rounded-lg border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-all ${formData.targetType === 'CATEGORY'
                                                     ? 'bg-sky-500 text-white border-sky-500'
                                                     : 'border-brand-border text-brand-muted hover:text-brand-text'
-                                            }`}
+                                                }`}
                                         >
                                             <FolderKanban size={12} /> Category
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setFormData(p => ({ ...p, targetType: 'PRODUCT' }))}
-                                            className={`h-8 px-2 rounded-lg border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-all ${
-                                                formData.targetType === 'PRODUCT'
+                                            className={`h-8 px-2 rounded-lg border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-all ${formData.targetType === 'PRODUCT'
                                                     ? 'bg-emerald-500 text-zinc-950 border-emerald-500'
                                                     : 'border-brand-border text-brand-muted hover:text-brand-text'
-                                            }`}
+                                                }`}
                                         >
                                             <ShoppingBag size={12} /> Product
                                         </button>
@@ -740,11 +731,10 @@ export default function BannersPage() {
                                         <button
                                             type="button"
                                             onClick={() => setFormData(p => ({ ...p, isActive: !p.isActive }))}
-                                            className={`w-full h-9 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                                                formData.isActive
+                                            className={`w-full h-9 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${formData.isActive
                                                     ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
                                                     : 'bg-red-500/10 text-red-500 border-red-500/20'
-                                            }`}
+                                                }`}
                                         >
                                             <Power size={13} />
                                             {formData.isActive ? 'Active on App' : 'Disabled'}
@@ -780,7 +770,7 @@ export default function BannersPage() {
 
                                 {/* Smartphone Frame */}
                                 <div className="w-full max-w-[280px] bg-zinc-950 border-4 border-zinc-800 rounded-[32px] p-3 shadow-2xl space-y-3">
-                                    
+
                                     {/* Phone Header Mockup */}
                                     <div className="flex items-center justify-between text-[9px] text-zinc-400 font-bold px-1 pt-1">
                                         <span>FreshMart Express</span>
@@ -789,7 +779,7 @@ export default function BannersPage() {
                                     </div>
 
                                     {/* Real-time Hero Card Component */}
-                                    <div 
+                                    <div
                                         className="h-44 p-4 rounded-2xl relative flex flex-col justify-between overflow-hidden shadow-lg border border-white/10"
                                         style={
                                             formData.designType === 'IMAGE' && formData.imageUrl

@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
-import { 
-    TrendingUp, 
-    ShoppingCart, 
-    Users, 
-    Package, 
-    Calendar, 
-    ArrowUpRight, 
+import {
+    TrendingUp,
+    ShoppingCart,
+    Users,
+    Package,
+    Calendar,
+    ArrowUpRight,
     Loader2,
     Activity,
     Database,
@@ -56,7 +56,7 @@ export default function AdminDashboard() {
     if (userString) {
         try {
             user = JSON.parse(userString);
-        } catch (e) {}
+        } catch (e) { }
     }
     const isSuperAdmin = user.role === 'SUPER_ADMIN';
 
@@ -193,7 +193,7 @@ export default function AdminDashboard() {
                     <h2 className="text-2xl font-bold tracking-tight text-brand-text">Overview</h2>
                     <p className="text-xs text-brand-muted mt-1">Real-time statistics and operational report summary</p>
                 </div>
-                
+
                 {/* Date Filter Panel */}
                 <div className="flex flex-wrap items-center gap-3 bg-brand-card/45 p-2 rounded-2xl border border-brand-border">
                     {isSuperAdmin ? (
@@ -214,11 +214,10 @@ export default function AdminDashboard() {
                                             setEndDate('');
                                         }
                                     }}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                        filterType === btn.id
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterType === btn.id
                                             ? 'bg-primary text-zinc-950 shadow-sm'
                                             : 'text-brand-muted hover:text-brand-text hover:bg-brand-bg/50'
-                                    }`}
+                                        }`}
                                 >
                                     {btn.label}
                                 </button>
@@ -233,11 +232,10 @@ export default function AdminDashboard() {
                                 <button
                                     key={btn.id}
                                     onClick={() => setFilterType(btn.id)}
-                                    className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                        filterType === btn.id
+                                    className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterType === btn.id
                                             ? 'bg-primary text-zinc-950 shadow-sm'
                                             : 'text-brand-muted hover:text-brand-text hover:bg-brand-bg/50'
-                                    }`}
+                                        }`}
                                 >
                                     {btn.label}
                                 </button>
@@ -278,7 +276,7 @@ export default function AdminDashboard() {
                 {isSuperAdmin ? (
                     <>
                         {/* Super Admin Card 1: Total Businesses (Indigo) */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/management')}
                             className="glass-panel p-2.5 md:p-5 rounded-xl md:rounded-2xl flex flex-col md:flex-row md:items-center justify-between hover:border-indigo-500/30 transition-all duration-300 transform hover:-translate-y-0.5 bg-gradient-to-b from-brand-card to-brand-card/80 cursor-pointer gap-2"
                         >
@@ -297,7 +295,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Super Admin Card 2: Total Orders (Blue) */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders')}
                             className="glass-panel p-2.5 md:p-5 rounded-xl md:rounded-2xl flex flex-col md:flex-row md:items-center justify-between hover:border-sky-500/30 transition-all duration-300 transform hover:-translate-y-0.5 bg-gradient-to-b from-brand-card to-brand-card/80 cursor-pointer gap-2"
                         >
@@ -316,7 +314,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Super Admin Card 3: Revenue (Emerald) */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/analytics')}
                             className="glass-panel p-2.5 md:p-5 rounded-xl md:rounded-2xl flex flex-col md:flex-row md:items-center justify-between hover:border-emerald-500/30 transition-all duration-300 transform hover:-translate-y-0.5 bg-gradient-to-b from-brand-card to-brand-card/80 cursor-pointer gap-2"
                         >
@@ -332,7 +330,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Super Admin Card 4: Customers (Violet) */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/management')}
                             className="glass-panel p-2.5 md:p-5 rounded-xl md:rounded-2xl flex flex-col md:flex-row md:items-center justify-between hover:border-violet-500/30 transition-all duration-300 transform hover:-translate-y-0.5 bg-gradient-to-b from-brand-card to-brand-card/80 cursor-pointer gap-2"
                         >
@@ -350,7 +348,7 @@ export default function AdminDashboard() {
                 ) : (
                     <>
                         {/* Admin Card 1: Orders (Blue) */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders')}
                             className="glass-panel p-2.5 md:p-5 rounded-xl md:rounded-2xl flex flex-col md:flex-row md:items-center justify-between hover:border-sky-500/30 transition-all duration-300 transform hover:-translate-y-0.5 bg-gradient-to-b from-brand-card to-brand-card/80 cursor-pointer gap-2"
                         >
@@ -366,7 +364,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Admin Card 2: Revenue (Emerald) */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders')}
                             className="glass-panel p-2.5 md:p-5 rounded-xl md:rounded-2xl flex flex-col md:flex-row md:items-center justify-between hover:border-emerald-500/30 transition-all duration-300 transform hover:-translate-y-0.5 bg-gradient-to-b from-brand-card to-brand-card/80 cursor-pointer gap-2"
                         >
@@ -382,7 +380,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Admin Card 3: Pending Orders (Amber) */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders?status=PLACED')}
                             className="glass-panel p-2.5 md:p-5 rounded-xl md:rounded-2xl flex flex-col md:flex-row md:items-center justify-between hover:border-amber-500/30 transition-all duration-300 transform hover:-translate-y-0.5 bg-gradient-to-b from-brand-card to-brand-card/80 cursor-pointer gap-2"
                         >
@@ -401,7 +399,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Admin Card 4: Out for Delivery (Teal) */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders?status=OUT_FOR_DELIVERY')}
                             className="glass-panel p-2.5 md:p-5 rounded-xl md:rounded-2xl flex flex-col md:flex-row md:items-center justify-between hover:border-teal-500/30 transition-all duration-300 transform hover:-translate-y-0.5 bg-gradient-to-b from-brand-card to-brand-card/80 cursor-pointer gap-2"
                         >
@@ -437,7 +435,7 @@ export default function AdminDashboard() {
                 {isSuperAdmin ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Alert 1: Unassigned Orders */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders?attention=unassigned')}
                             className="flex items-center justify-between p-4 rounded-xl bg-brand-bg/40 border border-brand-border/60 hover:border-amber-500/40 cursor-pointer transition-all hover:bg-brand-card/40"
                         >
@@ -456,7 +454,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Alert 2: Delayed Deliveries */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders?attention=delayed')}
                             className="flex items-center justify-between p-4 rounded-xl bg-brand-bg/40 border border-brand-border/60 hover:border-red-500/40 cursor-pointer transition-all hover:bg-brand-card/40"
                         >
@@ -477,7 +475,7 @@ export default function AdminDashboard() {
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {/* Admin Alert 1: Unassigned orders */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders?attention=unassigned')}
                             className="flex items-center justify-between p-4 rounded-xl bg-brand-bg/40 border border-brand-border/60 hover:border-amber-500/40 cursor-pointer transition-all hover:bg-brand-card/40"
                         >
@@ -496,7 +494,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Admin Alert 2: Delayed orders */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders?attention=delayed')}
                             className="flex items-center justify-between p-4 rounded-xl bg-brand-bg/40 border border-brand-border/60 hover:border-red-500/40 cursor-pointer transition-all hover:bg-brand-card/40"
                         >
@@ -515,7 +513,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Admin Alert 3: Pending preparation */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders?attention=pending_prep')}
                             className="flex items-center justify-between p-4 rounded-xl bg-brand-bg/40 border border-brand-border/60 hover:border-sky-500/40 cursor-pointer transition-all hover:bg-brand-card/40"
                         >
@@ -534,7 +532,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Admin Alert 4: COD pending */}
-                        <div 
+                        <div
                             onClick={() => navigate('/admin/orders?attention=cod_pending')}
                             className="flex items-center justify-between p-4 rounded-xl bg-brand-bg/40 border border-brand-border/60 hover:border-emerald-500/40 cursor-pointer transition-all hover:bg-brand-card/40"
                         >
@@ -557,10 +555,10 @@ export default function AdminDashboard() {
 
             {/* Bottom Grid layout */}
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 animate-fadeIn">
-                
+
                 {/* Left Column: Recent Orders + Company Riders Settlement */}
                 <div className="xl:col-span-2 space-y-6">
-                    
+
                     {/* Last 7 Days Sales Trend Area Chart */}
                     <div className="glass-panel p-6 rounded-2xl space-y-4 animate-fadeIn">
                         <div className="flex items-center justify-between">
@@ -581,23 +579,23 @@ export default function AdminDashboard() {
                                 >
                                     <defs>
                                         <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="var(--color-primary, #a3e635)" stopOpacity={0.2}/>
-                                            <stop offset="95%" stopColor="var(--color-primary, #a3e635)" stopOpacity={0}/>
+                                            <stop offset="5%" stopColor="var(--color-primary, #a3e635)" stopOpacity={0.2} />
+                                            <stop offset="95%" stopColor="var(--color-primary, #a3e635)" stopOpacity={0} />
                                         </linearGradient>
                                     </defs>
-                                    <XAxis 
-                                        dataKey="label" 
-                                        stroke="#94a3b8" 
-                                        fontSize={9} 
-                                        tickLine={false} 
-                                        axisLine={false} 
+                                    <XAxis
+                                        dataKey="label"
+                                        stroke="#94a3b8"
+                                        fontSize={9}
+                                        tickLine={false}
+                                        axisLine={false}
                                         dy={10}
                                     />
-                                    <YAxis 
-                                        stroke="#94a3b8" 
-                                        fontSize={9} 
-                                        tickLine={false} 
-                                        axisLine={false} 
+                                    <YAxis
+                                        stroke="#94a3b8"
+                                        fontSize={9}
+                                        tickLine={false}
+                                        axisLine={false}
                                         tickFormatter={(val) => `₹${val}`}
                                         dx={-5}
                                     />
@@ -616,13 +614,13 @@ export default function AdminDashboard() {
                                             return null;
                                         }}
                                     />
-                                    <Area 
-                                        type="monotone" 
-                                        dataKey="revenue" 
-                                        stroke="var(--color-primary, #a3e635)" 
+                                    <Area
+                                        type="monotone"
+                                        dataKey="revenue"
+                                        stroke="var(--color-primary, #a3e635)"
                                         strokeWidth={2.5}
-                                        fillOpacity={1} 
-                                        fill="url(#colorRevenue)" 
+                                        fillOpacity={1}
+                                        fill="url(#colorRevenue)"
                                     />
                                 </AreaChart>
                             </ResponsiveContainer>
@@ -676,7 +674,7 @@ export default function AdminDashboard() {
                                                     </span>
                                                 </td>
                                                 <td className="py-3.5 text-right">
-                                                    <button 
+                                                    <button
                                                         onClick={() => navigate(`/admin/orders?orderId=${order._id}`)}
                                                         className="text-primary hover:text-primary-hover font-semibold inline-flex items-center gap-0.5 cursor-pointer hover:underline"
                                                     >
@@ -698,36 +696,36 @@ export default function AdminDashboard() {
                                 <h3 className="text-base font-bold text-brand-text">Company Riders & Cash Settlement</h3>
                                 <p className="text-xs text-brand-muted mt-0.5">Monitor active workers, track today's deliveries, and reconcile collected COD cash</p>
                             </div>
-                            
+
                             {/* Partner Status Summary Pills */}
                             <div className="flex flex-wrap gap-2 text-[10px] font-bold">
                                 {isSuperAdmin && (
-                                    <div 
+                                    <div
                                         onClick={() => navigate('/admin/partners')}
                                         className="px-2.5 py-1 rounded-lg bg-zinc-500/10 text-brand-muted border border-brand-border cursor-pointer hover:border-brand-text transition-all"
                                     >
                                         Total: <span className="text-brand-text font-extrabold">{partnerStats.total}</span>
                                     </div>
                                 )}
-                                <div 
+                                <div
                                     onClick={() => navigate('/admin/partners')}
                                     className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/15 cursor-pointer hover:border-emerald-500 transition-all"
                                 >
                                     Online: <span className="text-brand-text font-extrabold">{partnerStats.online}</span>
                                 </div>
-                                <div 
+                                <div
                                     onClick={() => navigate('/admin/partners')}
                                     className="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/15 cursor-pointer hover:border-indigo-500 transition-all"
                                 >
                                     Available: <span className="text-brand-text font-extrabold">{partnerStats.available}</span>
                                 </div>
-                                <div 
+                                <div
                                     onClick={() => navigate('/admin/partners')}
                                     className="px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/15 cursor-pointer hover:border-teal-500 transition-all"
                                 >
                                     Delivering: <span className="text-brand-text font-extrabold">{partnerStats.delivering}</span>
                                 </div>
-                                <div 
+                                <div
                                     onClick={() => navigate('/admin/partners')}
                                     className="px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/15 cursor-pointer hover:border-red-500 transition-all"
                                 >
@@ -768,11 +766,10 @@ export default function AdminDashboard() {
                                                     </span>
                                                 </td>
                                                 <td className="py-3.5 text-center">
-                                                    <span className={`inline-block px-2.5 py-0.5 rounded-full border text-[9px] font-bold ${
-                                                        partner.isAvailable 
-                                                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' 
+                                                    <span className={`inline-block px-2.5 py-0.5 rounded-full border text-[9px] font-bold ${partner.isAvailable
+                                                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                                                             : 'bg-zinc-500/10 text-brand-muted border-brand-border'
-                                                    }`}>
+                                                        }`}>
                                                         {partner.isAvailable ? 'On Duty' : 'Off Duty'}
                                                     </span>
                                                 </td>
@@ -786,7 +783,7 @@ export default function AdminDashboard() {
                                                 </td>
                                                 <td className="py-3.5 text-right">
                                                     {partner.pendingCash > 0 ? (
-                                                        <button 
+                                                        <button
                                                             onClick={() => setReconcilePartner(partner)}
                                                             className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-zinc-950 text-[10px] font-bold rounded-lg cursor-pointer transition-all shadow-sm flex items-center gap-1 ml-auto"
                                                         >
@@ -813,7 +810,7 @@ export default function AdminDashboard() {
                             <h3 className="text-base font-bold text-brand-text">Pipeline Distribution</h3>
                             <p className="text-xs text-brand-muted mt-0.5">Order pipeline stages breakdown</p>
                         </div>
-                        
+
                         {(() => {
                             const pieData = Object.entries(statusCounts)
                                 .filter(([_, count]) => count > 0)
@@ -842,7 +839,7 @@ export default function AdminDashboard() {
                                                     <Cell key={`cell-${index}`} fill={entry.color} />
                                                 ))}
                                             </Pie>
-                                            <Tooltip 
+                                            <Tooltip
                                                 content={({ active, payload }) => {
                                                     if (active && payload && payload.length) {
                                                         const data = payload[0].payload;
@@ -874,8 +871,8 @@ export default function AdminDashboard() {
                             {Object.entries(statusCounts).map(([status, count]) => {
                                 const color = STATUS_COLORS[status] || '#cbd5e1';
                                 return (
-                                    <div 
-                                        key={status} 
+                                    <div
+                                        key={status}
                                         onClick={() => navigate(`/admin/orders?status=${status}`)}
                                         className="flex items-center gap-2 text-brand-muted hover:text-brand-text cursor-pointer transition-all p-1 hover:bg-brand-bg/30 rounded"
                                     >
@@ -898,7 +895,7 @@ export default function AdminDashboard() {
                         {(() => {
                             const codData = stats.paymentSplit?.COD || { totalAmount: 0, count: 0 };
                             const onlineData = stats.paymentSplit?.ONLINE || { totalAmount: 0, count: 0 };
-                            
+
                             const splitData = [
                                 { name: 'Cash on Delivery', value: codData.totalAmount, count: codData.count, color: '#f59e0b' },
                                 { name: 'Online Payments', value: onlineData.totalAmount, count: onlineData.count, color: '#10b981' }
@@ -927,7 +924,7 @@ export default function AdminDashboard() {
                                                     <Cell key={`cell-${index}`} fill={entry.color} />
                                                 ))}
                                             </Pie>
-                                            <Tooltip 
+                                            <Tooltip
                                                 content={({ active, payload }) => {
                                                     if (active && payload && payload.length) {
                                                         const data = payload[0].payload;
@@ -986,7 +983,7 @@ export default function AdminDashboard() {
                         </div>
 
                         <div className="space-y-4 pt-2">
-                            
+
                             <div className="flex items-center justify-between p-3.5 rounded-xl bg-brand-bg/40 border border-brand-border">
                                 <div className="flex items-center gap-2.5">
                                     <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center border border-emerald-500/15">
@@ -1033,11 +1030,11 @@ export default function AdminDashboard() {
             {reconcilePartner && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     {/* Backdrop */}
-                    <div 
-                        className="absolute inset-0 bg-black/40 backdrop-blur-sm" 
+                    <div
+                        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
                         onClick={() => !reconcileMutation.isLoading && setReconcilePartner(null)}
                     />
-                    
+
                     {/* Modal Content */}
                     <div className="glass-panel w-full max-w-sm rounded-2xl p-6 relative z-10 space-y-4">
                         <div className="w-12 h-12 bg-amber-500/10 border border-amber-500/15 text-amber-500 rounded-full flex items-center justify-center mx-auto animate-pulse">

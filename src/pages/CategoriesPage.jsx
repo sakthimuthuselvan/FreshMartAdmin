@@ -2,15 +2,15 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../lib/api';
 import DataTable from '../components/DataTable';
-import { 
-    Plus, 
-    Search, 
-    Edit3, 
-    Trash2, 
-    X, 
-    Folder, 
-    Loader2, 
-    Sparkles, 
+import {
+    Plus,
+    Search,
+    Edit3,
+    Trash2,
+    X,
+    Folder,
+    Loader2,
+    Sparkles,
     AlertTriangle,
     UploadCloud,
     Sliders
@@ -27,7 +27,7 @@ const PRESET_IMAGES = [
 export default function CategoriesPage() {
     const queryClient = useQueryClient();
     const [search, setSearch] = useState('');
-    
+
     // Modal states for Category CRUD
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState(null);
@@ -71,8 +71,8 @@ export default function CategoriesPage() {
         const matchesSearch = category.name.toLowerCase().includes(search.toLowerCase()) ||
             (category.description && category.description.toLowerCase().includes(search.toLowerCase()));
         const isCatActive = category.isActive !== false;
-        const matchesStatus = statusFilter === 'all' || 
-            (statusFilter === 'active' && isCatActive) || 
+        const matchesStatus = statusFilter === 'all' ||
+            (statusFilter === 'active' && isCatActive) ||
             (statusFilter === 'inactive' && !isCatActive);
         return matchesSearch && matchesStatus;
     });
@@ -269,9 +269,9 @@ export default function CategoriesPage() {
             cell: ({ row }) => {
                 const category = row.original;
                 return category.image ? (
-                    <img 
-                        src={category.image} 
-                        alt={category.name} 
+                    <img
+                        src={category.image}
+                        alt={category.name}
                         loading="lazy"
                         decoding="async"
                         className="w-10 h-10 rounded-full border border-brand-border object-cover bg-brand-bg"
@@ -311,11 +311,10 @@ export default function CategoriesPage() {
                     <button
                         type="button"
                         onClick={() => handleToggleCategoryStatus(category)}
-                        className={`px-2.5 py-1 rounded-full border text-[10px] font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
-                            active
+                        className={`px-2.5 py-1 rounded-full border text-[10px] font-bold cursor-pointer transition-all flex items-center gap-1.5 ${active
                                 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
                                 : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20 hover:bg-red-500/20'
-                        }`}
+                            }`}
                         title={active ? 'Click to deactivate category' : 'Click to activate category'}
                     >
                         <span className={`w-2 h-2 rounded-full ${active ? 'bg-emerald-500' : 'bg-red-500'}`} />
@@ -412,7 +411,7 @@ export default function CategoriesPage() {
                 </div>
 
                 {/* Table Layout */}
-                <DataTable 
+                <DataTable
                     columns={columns}
                     data={filteredCategories}
                     isLoading={isLoading}
@@ -423,9 +422,9 @@ export default function CategoriesPage() {
                         <div key={category._id} className="glass-panel p-4 rounded-xl space-y-3 relative flex flex-col justify-between border border-brand-border/60">
                             <div className="flex gap-3">
                                 {category.image ? (
-                                    <img 
-                                        src={category.image} 
-                                        alt={category.name} 
+                                    <img
+                                        src={category.image}
+                                        alt={category.name}
                                         className="w-12 h-12 rounded-lg border border-brand-border object-cover bg-brand-bg flex-shrink-0"
                                     />
                                 ) : (
@@ -433,7 +432,7 @@ export default function CategoriesPage() {
                                         <Folder size={18} />
                                     </div>
                                 )}
-                                
+
                                 <div className="space-y-1">
                                     <h4 className="font-bold text-brand-text text-sm leading-tight">{category.name}</h4>
                                     <p className="text-[10px] text-brand-muted line-clamp-2 max-w-[200px]">{category.description || 'No description provided.'}</p>
@@ -444,7 +443,7 @@ export default function CategoriesPage() {
                                 <span className="inline-block px-2.5 py-0.5 rounded-full border text-[9px] font-bold bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
                                     Active
                                 </span>
-                                
+
                                 <div className="flex gap-1.5">
                                     <button
                                         type="button"
@@ -619,18 +618,16 @@ export default function CategoriesPage() {
                                         <button
                                             type="button"
                                             onClick={() => { setUploadMode('file'); setFormError(''); }}
-                                            className={`text-[9px] font-bold px-2 py-0.5 rounded cursor-pointer transition-all ${
-                                                uploadMode === 'file' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-brand-muted'
-                                            }`}
+                                            className={`text-[9px] font-bold px-2 py-0.5 rounded cursor-pointer transition-all ${uploadMode === 'file' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-brand-muted'
+                                                }`}
                                         >
                                             Upload File
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => { setUploadMode('url'); setFormError(''); }}
-                                            className={`text-[9px] font-bold px-2 py-0.5 rounded cursor-pointer transition-all ${
-                                                uploadMode === 'url' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-brand-muted'
-                                            }`}
+                                            className={`text-[9px] font-bold px-2 py-0.5 rounded cursor-pointer transition-all ${uploadMode === 'url' ? 'bg-primary/10 text-primary border border-primary/20' : 'text-brand-muted'
+                                                }`}
                                         >
                                             Paste URL
                                         </button>

@@ -3,18 +3,18 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import L from 'leaflet';
 import api from '../lib/api';
-import { 
-    Truck, 
-    User, 
-    Phone, 
-    MapPin, 
-    ShoppingBag, 
-    LogOut, 
-    CheckCircle, 
-    AlertCircle, 
-    Loader2, 
-    ChevronRight, 
-    Clock, 
+import {
+    Truck,
+    User,
+    Phone,
+    MapPin,
+    ShoppingBag,
+    LogOut,
+    CheckCircle,
+    AlertCircle,
+    Loader2,
+    ChevronRight,
+    Clock,
     Power,
     CheckCircle2,
     Calendar,
@@ -52,11 +52,11 @@ const SwipeSlider = ({ label, onConfirm, disabled, themeColor = 'bg-primary text
     return (
         <div className="relative w-full h-12 bg-brand-bg/60 border border-brand-border rounded-xl flex items-center justify-center overflow-hidden">
             {/* Filled background progress */}
-            <div 
-                className="absolute left-0 top-0 bottom-0 bg-primary/20 transition-all duration-75 pointer-events-none" 
+            <div
+                className="absolute left-0 top-0 bottom-0 bg-primary/20 transition-all duration-75 pointer-events-none"
                 style={{ width: `${val}%` }}
             />
-            
+
             {/* Sliding text guide */}
             <span className="absolute text-[11px] font-black tracking-wide text-brand-muted select-none pointer-events-none uppercase">
                 {val > 70 ? "Release to Confirm" : label}
@@ -74,9 +74,9 @@ const SwipeSlider = ({ label, onConfirm, disabled, themeColor = 'bg-primary text
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                 style={{ WebkitAppearance: 'none' }}
             />
-            
+
             {/* Custom slider handle thumb mimicking swipe */}
-            <div 
+            <div
                 className={`absolute left-1 w-10 h-10 rounded-lg flex items-center justify-center shadow-md pointer-events-none transition-all duration-75 ${themeColor}`}
                 style={{ left: `calc(${val}% * 0.82 + 4px)` }}
             >
@@ -112,7 +112,7 @@ export default function PartnerDashboard() {
         // Give React DOM a tiny tick to paint container layout bounds before initializing Leaflet
         const timer = setTimeout(() => {
             if (!mapContainerRef.current) return;
-            
+
             if (!mapInstance.current) {
                 mapInstance.current = L.map(mapContainerRef.current, {
                     zoomControl: false,
@@ -334,7 +334,7 @@ export default function PartnerDashboard() {
 
     return (
         <div className="min-h-screen bg-brand-bg text-brand-text flex flex-col">
-            
+
             {/* Header Shell Bar */}
             <header className="sticky top-0 z-10 glass-panel border-b border-brand-border/60 py-3.5 px-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -352,11 +352,10 @@ export default function PartnerDashboard() {
                     <button
                         onClick={handleToggleDuty}
                         disabled={toggleAvailabilityMutation.isLoading}
-                        className={`h-8 px-3.5 rounded-xl text-[10px] font-black flex items-center gap-1.5 transition-all cursor-pointer duration-300 shadow-md ${
-                            isOnline 
-                                ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-zinc-950 shadow-emerald-500/20 active:scale-95' 
+                        className={`h-8 px-3.5 rounded-xl text-[10px] font-black flex items-center gap-1.5 transition-all cursor-pointer duration-300 shadow-md ${isOnline
+                                ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-zinc-950 shadow-emerald-500/20 active:scale-95'
                                 : 'bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-rose-500/20 active:scale-95'
-                        }`}
+                            }`}
                     >
                         <span className={`w-1.5 h-1.5 rounded-full bg-white ${isOnline ? 'animate-ping' : ''}`} />
                         {isOnline ? 'ON DUTY' : 'OFF DUTY'}
@@ -374,7 +373,7 @@ export default function PartnerDashboard() {
 
             {/* Main view container */}
             <main className="flex-1 p-4 max-w-lg mx-auto w-full space-y-5">
-                
+
                 {/* Visual statistics strip cards */}
                 {!selectedOrder && (
                     <>
@@ -403,11 +402,10 @@ export default function PartnerDashboard() {
                                     ₹{pendingReconciliationCash.toLocaleString()}
                                 </div>
                             </div>
-                            <div className={`px-2.5 py-1 rounded-xl text-[9px] font-bold border transition-all ${
-                                pendingReconciliationCash > 0
+                            <div className={`px-2.5 py-1 rounded-xl text-[9px] font-bold border transition-all ${pendingReconciliationCash > 0
                                     ? 'bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse'
                                     : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                            }`}>
+                                }`}>
                                 {pendingReconciliationCash > 0 ? 'Reconciliation Required' : 'Ledger Settled'}
                             </div>
                         </div>
@@ -449,7 +447,7 @@ export default function PartnerDashboard() {
                             ) : (
                                 <div className="space-y-3">
                                     {activeOrders.map((order) => (
-                                        <div 
+                                        <div
                                             key={order._id}
                                             onClick={() => {
                                                 setSelectedOrder(order);
@@ -511,7 +509,7 @@ export default function PartnerDashboard() {
                         )}
                     </>
                 ) : (
-                    
+
                     /* Detailed Delivery Sheet View */
                     <div className="space-y-5">
                         {/* Back navigation header */}
@@ -523,7 +521,7 @@ export default function PartnerDashboard() {
                         </button>
 
                         <div className="glass-panel p-5 rounded-2xl space-y-6">
-                            
+
                             {/* Summary header */}
                             <div className="flex items-center justify-between border-b border-brand-border pb-4">
                                 <div>
@@ -540,8 +538,8 @@ export default function PartnerDashboard() {
                                 <div className="relative flex justify-between items-center w-full">
                                     {/* Line connecting the steps */}
                                     <div className="absolute left-0 right-0 top-3 h-0.5 bg-brand-border z-0"></div>
-                                    <div 
-                                        className="absolute left-0 top-3 h-0.5 bg-primary transition-all duration-300 z-0" 
+                                    <div
+                                        className="absolute left-0 top-3 h-0.5 bg-primary transition-all duration-300 z-0"
                                         style={{ width: `${(getActiveStepIndex(selectedOrder.orderStatus) / (TIMELINE_STEPS.length - 1)) * 100}%` }}
                                     ></div>
 
@@ -551,26 +549,24 @@ export default function PartnerDashboard() {
 
                                         return (
                                             <div key={step.status} className="relative z-10 flex flex-col items-center">
-                                                <div className={`w-6 h-6 rounded-full border flex items-center justify-center transition-all ${
-                                                    isCurrent 
+                                                <div className={`w-6 h-6 rounded-full border flex items-center justify-center transition-all ${isCurrent
                                                         ? 'bg-primary border-primary text-zinc-950 scale-110 shadow-md shadow-primary/25'
                                                         : isActive
                                                             ? 'bg-primary/20 border-primary text-primary'
                                                             : 'bg-brand-bg border-brand-border text-brand-muted'
-                                                }`}>
+                                                    }`}>
                                                     {isActive && !isCurrent ? (
                                                         <Check size={12} className="stroke-[3]" />
                                                     ) : (
                                                         <span className="text-[9px] font-extrabold">{idx + 1}</span>
                                                     )}
                                                 </div>
-                                                <span className={`text-[8px] font-bold mt-1.5 ${
-                                                    isCurrent 
-                                                        ? 'text-primary' 
-                                                        : isActive 
-                                                            ? 'text-brand-text' 
+                                                <span className={`text-[8px] font-bold mt-1.5 ${isCurrent
+                                                        ? 'text-primary'
+                                                        : isActive
+                                                            ? 'text-brand-text'
                                                             : 'text-brand-muted'
-                                                }`}>
+                                                    }`}>
                                                     {step.label}
                                                 </span>
                                             </div>
@@ -591,7 +587,7 @@ export default function PartnerDashboard() {
                                             <div className="text-[9px] text-brand-muted mt-0.5">Phone: {selectedOrder.customerId?.phone}</div>
                                         </div>
                                         {/* Direct dial call trigger */}
-                                        <a 
+                                        <a
                                             href={`tel:${selectedOrder.address?.phone || selectedOrder.customerId?.phone}`}
                                             className="h-8 w-8 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 border border-emerald-500/20 rounded-full flex items-center justify-center cursor-pointer transition-all"
                                         >
@@ -617,9 +613,9 @@ export default function PartnerDashboard() {
 
                                 {/* Interactive Route Map */}
                                 <div className="pl-2 pr-2 py-1 relative z-0">
-                                    <div 
-                                        ref={mapContainerRef} 
-                                        className="w-full h-40 rounded-xl border border-brand-border/40 overflow-hidden relative" 
+                                    <div
+                                        ref={mapContainerRef}
+                                        className="w-full h-40 rounded-xl border border-brand-border/40 overflow-hidden relative"
                                     />
                                 </div>
 

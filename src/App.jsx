@@ -31,7 +31,7 @@ function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<LoginPage />} />
-          
+
           <Route
             path="/admin"
             element={
@@ -41,13 +41,13 @@ function App() {
             }
           >
             <Route path="dashboard" element={<AdminDashboard />} />
-            <Route 
-              path="analytics" 
+            <Route
+              path="analytics"
               element={
                 <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
                   <AnalyticsPage />
                 </ProtectedRoute>
-              } 
+              }
             />
             <Route path="banners" element={<BannersPage />} />
             <Route path="categories" element={<CategoriesPage />} />
@@ -56,16 +56,16 @@ function App() {
             <Route path="partners" element={<PartnersPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="broadcast" element={<BroadcastPage />} />
-            <Route 
-              path="management" 
+            <Route
+              path="management"
               element={
                 <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
                   <ManagementPage />
                 </ProtectedRoute>
-              } 
+              }
             />
           </Route>
-          
+
           <Route
             path="/partner/dashboard"
             element={

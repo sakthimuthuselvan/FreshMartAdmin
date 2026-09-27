@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import { 
-    LayoutDashboard, 
-    FolderKanban, 
-    ShoppingBag, 
-    ClipboardList, 
-    Users2, 
-    LogOut, 
-    Menu, 
-    X, 
-    Sun, 
-    Moon, 
+import {
+    LayoutDashboard,
+    FolderKanban,
+    ShoppingBag,
+    ClipboardList,
+    Users2,
+    LogOut,
+    Menu,
+    X,
+    Sun,
+    Moon,
     ShieldAlert,
     Settings,
     Send,
@@ -31,7 +31,7 @@ export default function AdminLayout() {
     if (userString) {
         try {
             user = JSON.parse(userString);
-        } catch (e) {}
+        } catch (e) { }
     }
 
     const navigation = [
@@ -54,7 +54,7 @@ export default function AdminLayout() {
 
     return (
         <div className="min-h-screen bg-brand-bg text-brand-text flex transition-colors duration-300">
-            
+
             {/* Sidebar Desktop */}
             <aside className="hidden md:flex flex-col w-64 glass-panel border-r border-brand-border h-screen sticky top-0 z-20">
                 <div className="h-16 flex items-center px-6 gap-2 border-b border-brand-border">
@@ -73,11 +73,10 @@ export default function AdminLayout() {
                             <Link
                                 key={item.name}
                                 to={item.path}
-                                className={`flex items-center gap-3 px-4 h-11 text-sm font-medium rounded-lg transition-all ${
-                                    isActive 
-                                        ? 'bg-primary text-zinc-950 shadow-sm shadow-primary/20' 
+                                className={`flex items-center gap-3 px-4 h-11 text-sm font-medium rounded-lg transition-all ${isActive
+                                        ? 'bg-primary text-zinc-950 shadow-sm shadow-primary/20'
                                         : 'text-brand-muted hover:text-brand-text hover:bg-brand-card'
-                                }`}
+                                    }`}
                             >
                                 <Icon size={18} />
                                 {item.name}
@@ -104,17 +103,16 @@ export default function AdminLayout() {
 
             {/* Sidebar Mobile Overlay */}
             {sidebarOpen && (
-                <div 
+                <div
                     onClick={() => setSidebarOpen(false)}
                     className="md:hidden fixed inset-0 bg-black/60 z-30 backdrop-blur-sm transition-opacity duration-300"
                 />
             )}
 
             {/* Sidebar Mobile Drawer */}
-            <aside 
-                className={`md:hidden fixed inset-y-0 left-0 w-64 glass-panel border-r border-brand-border h-full z-40 transform transition-transform duration-300 flex flex-col ${
-                    sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-                }`}
+            <aside
+                className={`md:hidden fixed inset-y-0 left-0 w-64 glass-panel border-r border-brand-border h-full z-40 transform transition-transform duration-300 flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+                    }`}
             >
                 <div className="h-16 flex items-center justify-between px-6 border-b border-brand-border">
                     <div className="flex items-center gap-2">
@@ -123,7 +121,7 @@ export default function AdminLayout() {
                         </div>
                         <span className="font-bold tracking-tight text-brand-text">FreshMart</span>
                     </div>
-                    <button 
+                    <button
                         onClick={() => setSidebarOpen(false)}
                         className="text-brand-muted hover:text-brand-text cursor-pointer p-1"
                     >
@@ -140,11 +138,10 @@ export default function AdminLayout() {
                                 key={item.name}
                                 to={item.path}
                                 onClick={() => setSidebarOpen(false)}
-                                className={`flex items-center gap-3 px-4 h-11 text-sm font-medium rounded-lg transition-all ${
-                                    isActive 
-                                        ? 'bg-primary text-zinc-950 shadow-sm shadow-primary/20' 
+                                className={`flex items-center gap-3 px-4 h-11 text-sm font-medium rounded-lg transition-all ${isActive
+                                        ? 'bg-primary text-zinc-950 shadow-sm shadow-primary/20'
                                         : 'text-brand-muted hover:text-brand-text hover:bg-brand-card'
-                                }`}
+                                    }`}
                             >
                                 <Icon size={18} />
                                 {item.name}
@@ -169,7 +166,7 @@ export default function AdminLayout() {
 
             {/* Main Area */}
             <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-                
+
                 {/* Header */}
                 <header className="h-16 flex items-center justify-between px-6 border-b border-brand-border sticky top-0 bg-brand-bg/85 backdrop-blur-md z-10">
                     <div className="flex items-center gap-3">
