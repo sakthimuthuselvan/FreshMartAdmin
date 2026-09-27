@@ -11,9 +11,10 @@ const getBaseUrl = () => {
     }
     return 'http://localhost:3000/api';
 };
+console.log("getBaseUrl ", getBaseUrl());
 
 const api = axios.create({
-    baseURL: getBaseUrl(),
+    baseURL: "http://206.189.142.242/api",
     timeout: 15000,
     headers: {
         'Content-Type': 'application/json'
